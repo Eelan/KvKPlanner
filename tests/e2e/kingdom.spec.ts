@@ -6,6 +6,7 @@ test('Répertoire 284, ajout réversible et langue automatique', async ({
   await page.goto('./');
   const lang = page.locator('header select');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await expect(lang).toHaveValue('ru');
   await expect(page.locator('header button').first()).toHaveAttribute(
     'title',
     'Импортировать',
@@ -20,7 +21,9 @@ test('Répertoire 284, ajout réversible et langue automatique', async ({
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('#list')).toContainText('AoA');
-  await lang.selectOption('auto');
+  await expect(lang).toHaveValue('fr');
+  await expect(lang.locator('option')).toHaveText(['EN', 'FR', 'RU']);
+  await lang.selectOption('ru');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await page.setViewportSize({ width: 375, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(

@@ -3,26 +3,19 @@
   import { download, exportImage } from '$lib/browser/map';
   import { parsePlan, type Plan } from '$lib/domain/plan';
   import type { Labels } from '$lib/i18n';
-  import {
-    languages,
-    isLanguage,
-    type Preference,
-    type Language,
-  } from '$lib/languages';
+  import { languages, isLanguage, type Language } from '$lib/languages';
   let {
     plan,
     t,
     commit,
     language,
-    preferred,
     changeLanguage,
   }: {
     plan: Plan;
     t: Labels;
     commit: (plan: Plan) => void;
     language: Language;
-    preferred: Preference;
-    changeLanguage: (language: Preference) => void;
+    changeLanguage: (language: Language) => void;
   } = $props();
   let file: HTMLInputElement;
   async function loadFile() {
@@ -47,19 +40,37 @@
       <h1>{t.brand}</h1>
     </div>
   </div>
-  <select
-    aria-label={t.language}
-    value={preferred}
-    onchange={(e) => {
-      const code = e.currentTarget.value;
-      changeLanguage(isLanguage(code) ? code : 'auto');
-    }}
-  >
-    <option value="auto">{t.autoLanguage} · {language.toUpperCase()}</option>
-    {#each languages as code}<option value={code}>
-        {code.toUpperCase()}
-      </option>{/each}
-  </select>
+  <div class="language">
+    <svg viewBox="0 0 60 40" width="24" height="16" aria-hidden="true">
+      {#if language === 'fr'}
+        <path fill="#fff" d="M0 0h60v40H0z" />
+        <path fill="#002395" d="M0 0h20v40H0z" />
+        <path fill="#ed2939" d="M40 0h20v40H40z" />
+      {:else if language === 'ru'}
+        <path fill="#fff" d="M0 0h60v40H0z" />
+        <path fill="#0039a6" d="M0 13.33h60v26.67H0z" />
+        <path fill="#d52b1e" d="M0 26.67h60V40H0z" />
+      {:else}
+        <path fill="#012169" d="M0 0h60v40H0z" />
+        <path stroke="white" stroke-width="8" d="M0 0l60 40M0 40L60 0" />
+        <path stroke="#c8102e" stroke-width="3" d="M0 0l60 40M0 40L60 0" />
+        <path stroke="white" stroke-width="13" d="M30 0v40M0 20h60" />
+        <path stroke="#c8102e" stroke-width="8" d="M30 0v40M0 20h60" />
+      {/if}
+    </svg>
+    <select
+      aria-label={t.language}
+      value={language}
+      onchange={(e) => {
+        const code = e.currentTarget.value;
+        if (isLanguage(code)) changeLanguage(code);
+      }}
+    >
+      {#each languages as code}<option value={code}>
+          {code.toUpperCase()}
+        </option>{/each}
+    </select>
+  </div>
   <input
     type="file"
     hidden
@@ -94,3 +105,21 @@
     <Image size={19} />
   </button>
 </header>
+
+<style>
+  .language {
+    position: relative;
+  }
+  .language svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .language select {
+    padding-left: 42px;
+  }
+</style>

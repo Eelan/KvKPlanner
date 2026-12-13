@@ -46,10 +46,10 @@
   $effect(() => {
     document.documentElement.lang = language;
   });
-  function changeLanguage(next: Preference) {
-    preferred = next;
+  function changeLanguage(next: Language) {
+    preferred = next === detected ? 'auto' : next;
     try {
-      storage.saveLanguage(next);
+      storage.saveLanguage(preferred);
     } catch {
       warning = true;
     }
@@ -78,7 +78,7 @@
 
 <svelte:head><title>{t.brand} · Last Asylum</title></svelte:head>
 <svelte:window onlanguagechange={detect} />
-<PlanHeader {plan} {t} {preferred} {language} {changeLanguage} {commit} />
+<PlanHeader {plan} {t} {language} {changeLanguage} {commit} />
 <main>
   <aside>
     <section>

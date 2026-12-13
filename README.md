@@ -15,7 +15,7 @@ Ouvrir [localhost:5173/kvk/](http://localhost:5173/kvk/). La première générat
 
 ## Utilisation
 
-Le mode automatique suit les préférences linguistiques du navigateur parmi anglais, français et russe, avec l’anglais par défaut. Un choix manuel reste mémorisé jusqu’au retour en mode automatique.
+Le sélecteur affiche directement la première langue du navigateur prise en charge parmi l’anglais, le français et le russe. À défaut, l’anglais est sélectionné. Choisir une autre langue mémorise ce choix. Revenir à la langue du navigateur réactive la détection.
 
 Dans **Alliances → Royaume 284**, cliquer sur un tag ou ajouter toutes les alliances manquantes. La liste provient d’un ancien plan de bataille. Les effectifs et les positions sont propres à chaque événement. Les alliances déjà présentes restent inchangées. L’ajout groupé s’annule en une seule action.
 
