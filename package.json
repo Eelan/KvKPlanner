@@ -1,0 +1,40 @@
+{
+  "name": "kvk-planner",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "vite dev --port 5173 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview",
+    "prepare": "svelte-kit sync",
+    "messages": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide",
+    "check": "npm run messages && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run tests/unit",
+    "test:e2e": "playwright test",
+    "format": "prettier --write src tests messages \"*.ts\" \"*.js\"",
+    "predev": "npm run messages",
+    "prebuild": "npm run messages",
+    "verify": "npm run check && npm test && npm run build",
+    "format:check": "prettier --check src tests messages \"*.ts\" \"*.js\""
+  },
+  "devDependencies": {
+    "@inlang/paraglide-js": "^2.29.3",
+    "@lucide/svelte": "^1.91.0",
+    "@playwright/test": "^1.66.0",
+    "@sveltejs/adapter-static": "^3.0.11",
+    "@sveltejs/kit": "^2.70.4",
+    "@sveltejs/vite-plugin-svelte": "^6.2.4",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "prettier": "^3.10.2",
+    "prettier-plugin-svelte": "^4.2.0",
+    "svelte": "^5.61.0",
+    "svelte-check": "^4.8.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12",
+    "zod": "^4.6.7"
+  }
+}

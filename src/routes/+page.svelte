@@ -1,0 +1,120 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { labels, type Language } from '$lib/i18n';
+  import { createPlan, type Plan } from '$lib/domain/plan';
+  import { CAPACITY, type Tool } from '$lib/domain/grid';
+  import * as actions from '$lib/domain/history';
+  import * as storage from '$lib/browser/storage';
+  import PlanHeader from '$lib/components/PlanHeader.svelte';
+  import MapSettings from '$lib/components/MapSettings.svelte';
+  import Alliances from '$lib/components/Alliances.svelte';
+  import Board from '$lib/components/Board.svelte';
+
+  let language = $state<Language>('fr');
+  let t = $derived(labels(language));
+  let history = $state.raw(actions.start(createPlan(labels('fr').title)));
+  let plan = $derived(history.current);
+  let selected = $state('nova');
+  let tool = $state<Tool>('rect');
+  let warning = $state(false);
+  let used = $derived(plan.cells.filter(Boolean).length);
+
+  onMount(() => {
+    language = navigator.language.startsWith('en') ? 'en' : 'fr';
+    let saved: Plan | null = null;
+    try {
+      language = storage.loadLanguage(language);
+      saved = storage.loadPlan();
+    } catch {
+      warning = true;
+    }
+    history = actions.start(saved ?? createPlan(labels(language).title));
+    selected = history.current.alliances[0]?.id ?? '';
+  });
+  $effect(() => {
+    document.documentElement.lang = language;
+  });
+  function changeLanguage(next: Language) {
+    language = next;
+    try {
+      storage.saveLanguage(language);
+    } catch {
+      warning = true;
+    }
+  }
+  function select(id: string) {
+    selected = id;
+    if (tool === 'erase' || tool === 'pan') tool = 'rect';
+  }
+  function apply(next: actions.History) {
+    if (next === history) return;
+    history = next;
+    const alliances = next.current.alliances;
+    if (!alliances.some((a) => a.id === selected))
+      selected = alliances[0]?.id ?? '';
+    try {
+      storage.savePlan(next.current);
+      warning = false;
+    } catch {
+      warning = true;
+    }
+  }
+  function commit(next: Plan) {
+    apply(actions.commit(history, next));
+  }
+</script>
+
+<svelte:head><title>{t.brand} · Last Asylum</title></svelte:head>
+<PlanHeader {plan} {t} {language} {changeLanguage} {commit} />
+<main>
+  <aside>
+    <section>
+      <h2>{t.occupation}</h2>
+      <strong>{used} / {CAPACITY}</strong>
+      {t.used}
+      <progress value={used} max={CAPACITY}></progress>
+      <div class="row">
+        <span>{CAPACITY - used} {t.free}</span><b>
+          {(used / CAPACITY).toLocaleString(language, {
+            style: 'percent',
+            maximumFractionDigits: 1,
+          })}
+        </b>
+      </div>
+    </section>
+    <Alliances {plan} {selected} {select} {commit} {t} />
+    <MapSettings {plan} {t} {commit} />
+    <button
+      class="danger"
+      id="clear"
+      onclick={() => {
+        if (confirm(t.confirmClear))
+          commit({ ...plan, cells: plan.cells.map(() => null) });
+      }}
+    >
+      {t.clear}
+    </button>
+    <p role="status">{warning ? t.warning : t.local}</p>
+  </aside>
+  <article>
+    <input
+      id="title"
+      maxlength="80"
+      aria-label={t.planName}
+      value={plan.title}
+      onchange={(e) =>
+        commit({ ...plan, title: e.currentTarget.value.trim() || t.title })}
+    />
+    <Board
+      {plan}
+      {t}
+      {selected}
+      {commit}
+      undo={() => apply(actions.undo(history))}
+      redo={() => apply(actions.redo(history))}
+      canUndo={!!history.past.length}
+      canRedo={!!history.future.length}
+      bind:tool
+    />
+  </article>
+</main>

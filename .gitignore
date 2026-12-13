@@ -1,0 +1,12 @@
+node_modules/
+.svelte-kit/
+build/
+.env*
+!.env.example
+src/lib/paraglide/
+test-results/
+playwright-report/
+*.zip
+.DS_Store
+coverage/
+*.log
