@@ -1,3 +1,4 @@
+import { agreementSchema, initialAgreement } from './territory';
 import { z } from 'zod';
 import { SIZE, CAPACITY, inCity } from './grid';
 export const MAX_ORIGIN = Number.MAX_SAFE_INTEGER - SIZE * 3;
@@ -33,6 +34,7 @@ export const GAME_GRID = {
 export function createPlan(title: string): Plan {
   return {
     version: 1,
+    agreement: initialAgreement(),
     title,
     alliances: [
       { id: 'nova', tag: 'NOVA', name: '', color: colors[0], target: null },
@@ -58,6 +60,7 @@ export const allianceSchema = z.object({
 });
 const schema = z.object({
   version: z.literal(1),
+  agreement: agreementSchema.default(initialAgreement),
   title: z.string().max(80),
   alliances: z.array(allianceSchema),
   cells: z.array(z.string().nullable()).length(SIZE ** 2),
@@ -86,7 +89,10 @@ export function parsePlan(json: string): Plan {
     throw Error('Duplicate alliance');
   plan.cells.forEach((id, i) => {
     if (id !== null && !ids.has(id)) throw Error('Unknown alliance');
-    if (inCity(i % SIZE, Math.floor(i / SIZE))) plan.cells[i] = null;
+    if (inCity(i % SIZE, Math.floor(i / SIZE))) {
+      plan.cells[i] = null;
+      plan.agreement.zones[i] = 'neutral';
+    }
   });
   return plan;
 }

@@ -7,7 +7,10 @@
     type Preference,
   } from '$lib/languages';
   import { createPlan, type Plan } from '$lib/domain/plan';
-  import { CAPACITY, type Tool } from '$lib/domain/grid';
+  import { occupancy, type Side } from '$lib/domain/territory';
+  import AgreementPanel from '$lib/components/AgreementPanel.svelte';
+  import TerritoryTools from '$lib/components/TerritoryTools.svelte';
+  import { type Tool } from '$lib/domain/grid';
   import * as actions from '$lib/domain/history';
   import * as storage from '$lib/browser/storage';
   import PlanHeader from '$lib/components/PlanHeader.svelte';
@@ -29,7 +32,16 @@
   let selected = $state('nova');
   let tool = $state<Tool>('rect');
   let warning = $state(false);
-  let used = $derived(plan.cells.filter(Boolean).length);
+  let territory = $state(false);
+  let side = $state<Side>('home');
+  let preview = $state.raw<ReturnType<typeof occupancy> | null>(null);
+  let stats = $derived(preview ?? occupancy(plan));
+  let used = $derived(stats.used);
+  let capacity = $derived(stats.home);
+  function showTerritory(show: boolean) {
+    territory = show;
+    tool = 'rect';
+  }
 
   onMount(() => {
     detect();
@@ -55,12 +67,14 @@
     }
   }
   function select(id: string) {
+    territory = false;
     selected = id;
     if (tool === 'erase' || tool === 'pan') tool = 'rect';
   }
   function apply(next: actions.History) {
     if (next === history) return;
     history = next;
+    if (!next.current.agreement.enabled) territory = false;
     const alliances = next.current.alliances;
     if (!alliances.some((a) => a.id === selected))
       selected = alliances[0]?.id ?? '';
@@ -81,14 +95,15 @@
 <PlanHeader {plan} {t} {language} {changeLanguage} {commit} />
 <main>
   <aside>
+    <AgreementPanel {plan} {stats} {t} {language} {commit} {showTerritory} />
     <section>
       <h2>{t.occupation}</h2>
-      <strong>{used} / {CAPACITY}</strong>
+      <strong>{used} / {capacity}</strong>
       {t.used}
-      <progress value={used} max={CAPACITY}></progress>
+      <progress value={used} max={capacity || 1}></progress>
       <div class="row">
-        <span>{CAPACITY - used} {t.free}</span><b>
-          {(used / CAPACITY).toLocaleString(language, {
+        <span>{capacity - used} {t.free}</span><b>
+          {(capacity ? used / capacity : 0).toLocaleString(language, {
             style: 'percent',
             maximumFractionDigits: 1,
           })}
@@ -118,7 +133,18 @@
       onchange={(e) =>
         commit({ ...plan, title: e.currentTarget.value.trim() || t.title })}
     />
+    {#if plan.agreement.enabled}<TerritoryTools
+        {plan}
+        {t}
+        {commit}
+        bind:territory
+        bind:side
+        bind:tool
+      />{/if}
     <Board
+      {territory}
+      {side}
+      bind:preview
       {plan}
       {t}
       {selected}

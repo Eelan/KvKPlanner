@@ -25,6 +25,17 @@ Choisir une alliance, puis tracer sa zone. R active le rectangle, B le pinceau, 
 
 Un seul plan est enregistré par origine dans le navigateur. Plusieurs onglets peuvent se remplacer mutuellement. Exporter le JSON avant de changer de machine, de domaine ou de port. L’export PNG sert au partage visuel.
 
+## Accord territorial
+
+1. Cocher **Accord territorial**. Le modèle Ouest + Sud réserve 588 places à chaque camp. Le royaume adverse peut rester inconnu.
+2. Dans **Territoires**, choisir un modèle ou partir de « Tout neutraliser ». Les flèches permettent de pivoter, de retourner ou d’inverser le partage. Choisir un camp puis tracer au rectangle ou au pinceau. La gomme rend les cases neutres.
+3. Vérifier les compteurs. Les zones neutres ne sont attribuables à aucun camp. Le verrouillage protège le partage des modifications directes et revient au déploiement.
+4. Dans **Déploiement**, les alliances peuvent seulement occuper les cases de notre royaume. Les anciennes affectations hors territoire restent visibles avec un cadre rouge. Le bouton de résolution libère uniquement ces cases après confirmation. L’annulation reste disponible.
+
+**Exporter le partage seul** crée un PNG sans le titre du plan, les alliances ni les affectations. Le bouton image de l’en-tête et le fichier modifiable contiennent le plan complet. Ne transmettre que le premier PNG à l’adversaire.
+
+Désactiver l’accord rend les 1 176 places disponibles pour le déploiement, sans effacer les frontières mémorisées. Déverrouiller au préalable si nécessaire.
+
 ## Contrôles
 
 - `npm run verify` vérifie les types, les tests unitaires et la compilation statique.

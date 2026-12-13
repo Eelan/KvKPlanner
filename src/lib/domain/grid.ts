@@ -52,6 +52,8 @@ export function paint(plan: Plan, a: Point, b: Point, tool: Tool, id: string) {
       plan.cells[i] === next
     )
       continue;
+    if (next && plan.agreement.enabled && plan.agreement.zones[i] !== 'home')
+      continue;
     if (next && plan.cells[i] && !plan.settings.overwrite) continue;
     plan.cells[i] = next;
     changed++;

@@ -97,8 +97,8 @@
     <Download size={19} />
   </button>
   <button
-    title={t.image}
-    aria-label={t.image}
+    title={plan.agreement.enabled ? t.fullImage : t.image}
+    aria-label={plan.agreement.enabled ? t.fullImage : t.image}
     class="gold"
     onclick={() => exportImage(plan, t)}
   >

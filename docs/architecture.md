@@ -26,6 +26,10 @@ La clé locale est `nova-kvk-planner-v1`. Une évolution incompatible du format 
 
 ## Publication
 
+Le champ optionnel `agreement` complète le format v1. Un ancien plan reçoit un accord désactivé. Les 1 225 entrées de `zones` restent indépendantes des affectations de `cells`. La cité est normalisée en zone neutre et exclue des compteurs. Les modèles produisent des grilles éditables. La grille finale est sauvegardée pour garantir une restauration exacte après les transformations.
+
+Dans `domain/territory.ts`, la capacité correspond aux cases du royaume local. Les conflits ne diminuent pas cette capacité et sont comptabilisés séparément. Les compteurs par alliance conservent les affectations en conflit jusqu’à leur résolution. Le verrouillage protège des gestes accidentels et n’est pas une autorisation serveur.
+
 Le thème est local dans src/app.css. Le site pré-rendu ne dépend d’aucun paquet privé. Toute ressource envoyée au navigateur est consultable. Les documents de planification de l’écosystème sont conservés hors du dépôt public.
 
 ## Du mode local au partage par royaume

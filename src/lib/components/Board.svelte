@@ -1,4 +1,10 @@
 <script lang="ts">
+  import {
+    paintTerritory,
+    occupancy,
+    kingdomLabel,
+    type Side,
+  } from '$lib/domain/territory';
   import { draw, position, width } from '$lib/browser/map';
   import {
     coordinates,
@@ -20,6 +26,9 @@
   } from '@lucide/svelte';
   let {
     plan,
+    territory,
+    side,
+    preview = $bindable(),
     t,
     selected,
     commit,
@@ -30,6 +39,9 @@
     tool = $bindable(),
   }: {
     plan: Plan;
+    territory: boolean;
+    side: Side;
+    preview: ReturnType<typeof occupancy> | null;
     t: Labels;
     selected: string;
     commit: (plan: Plan) => void;
@@ -62,17 +74,22 @@
   let stroke: Stroke | null = null;
   function redraw() {
     stroke = null;
+    preview = null;
     hint = '';
-    draw(canvas.getContext('2d')!, plan, t);
+    draw(canvas.getContext('2d')!, plan, t, undefined, territory);
   }
   $effect(() => {
     void tool;
+    void side;
+    void selected;
     redraw();
   });
   function begin(e: PointerEvent) {
     if (stroke || e.button !== 0) return;
+    if (territory && plan.agreement.locked && tool !== 'pan') return;
     const start = position(canvas, e, tool === 'pan');
-    if (!start || (!active && tool !== 'erase' && tool !== 'pan')) return;
+    if (!start || (!territory && !active && tool !== 'erase' && tool !== 'pan'))
+      return;
     canvas.setPointerCapture(e.pointerId);
     stroke = {
       id: e.pointerId,
@@ -101,23 +118,43 @@
       const owner = plan.alliances.find(
         (a) => a.id === plan.cells[y * SIZE + x],
       );
+      const zone = plan.agreement.zones[y * SIZE + x];
+      const region = plan.agreement.enabled
+        ? kingdomLabel(plan.agreement, zone, t.neutral)
+        : '';
+      const detail = territory
+        ? region
+        : [
+            region,
+            owner?.tag ||
+              (zone !== 'home' && plan.agreement.enabled ? '' : t.empty),
+          ]
+            .filter(Boolean)
+            .join(' · ');
       hint =
-        'X ' +
-        col +
-        ' · Y ' +
-        row +
-        ' — ' +
-        (inCity(x, y) ? t.city : owner?.tag || t.empty);
+        'X ' + col + ' · Y ' + row + ' — ' + (inCity(x, y) ? t.city : detail);
       return;
     }
     if (tool !== 'brush') {
-      stroke.draft.cells = plan.cells.slice();
+      if (territory)
+        stroke.draft.agreement.zones = plan.agreement.zones.slice();
+      else stroke.draft.cells = plan.cells.slice();
       stroke.changed = 0;
     }
-    stroke.changed += paint(stroke.draft, stroke.start, point, tool, selected);
+    stroke.changed += territory
+      ? paintTerritory(stroke.draft.agreement, stroke.start, point, tool, side)
+      : paint(stroke.draft, stroke.start, point, tool, selected);
     if (tool === 'brush') stroke.start = point;
-    hint = stroke.changed + ' ' + t.changes;
-    draw(canvas.getContext('2d')!, stroke.draft, t, point);
+    preview = occupancy(stroke.draft);
+    hint =
+      !territory &&
+      tool !== 'erase' &&
+      !stroke.changed &&
+      plan.agreement.enabled &&
+      plan.agreement.zones[point.y * SIZE + point.x] !== 'home'
+        ? t.protectedZone
+        : stroke.changed + ' ' + t.changes;
+    draw(canvas.getContext('2d')!, stroke.draft, t, point, territory);
   }
   function finish(e: PointerEvent) {
     if (stroke?.id !== e.pointerId) return;
@@ -147,7 +184,11 @@
 <nav>
   {#each tools as key}
     {@const Icon = icons[key]}
-    <button aria-pressed={tool === key} onclick={() => (tool = key)}>
+    <button
+      disabled={territory && plan.agreement.locked && key !== 'pan'}
+      aria-pressed={tool === key}
+      onclick={() => (tool = key)}
+    >
       <Icon size={16} />{t[key]}
     </button>
   {/each}
@@ -162,7 +203,17 @@
   </select>
 </nav>
 <div class="row info">
-  <b>{tool === 'erase' ? t.all : active?.tag || t.add}</b><span>
+  <b>
+    {territory
+      ? kingdomLabel(
+          plan.agreement,
+          tool === 'erase' ? 'neutral' : side,
+          t.neutral,
+        )
+      : tool === 'erase'
+        ? t.all
+        : active?.tag || t.add}
+  </b><span>
     {hint || t.cell}
   </span>
 </div>
