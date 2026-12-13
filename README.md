@@ -32,7 +32,7 @@ Un seul plan est enregistré par origine dans le navigateur. Plusieurs onglets p
 3. Vérifier les compteurs. Les zones neutres ne sont attribuables à aucun camp. Le verrouillage protège le partage des modifications directes et revient au déploiement.
 4. Dans **Déploiement**, les alliances peuvent seulement occuper les cases de notre royaume. Les anciennes affectations hors territoire restent visibles avec un cadre rouge. Le bouton de résolution libère uniquement ces cases après confirmation. L’annulation reste disponible.
 
-**Exporter le partage seul** crée un PNG sans le titre du plan, les alliances ni les affectations. Le bouton image de l’en-tête et le fichier modifiable contiennent le plan complet. Ne transmettre que le premier PNG à l’adversaire.
+Le bouton image exporte la vue active. En mode **Territoires**, le PNG masque le titre, les alliances et les affectations. En mode **Déploiement**, il montre le plan complet. Le fichier modifiable contient toujours toutes les données.
 
 Désactiver l’accord rend les 1 176 places disponibles pour le déploiement, sans effacer les frontières mémorisées. Déverrouiller au préalable si nécessaire.
 

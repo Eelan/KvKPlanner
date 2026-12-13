@@ -11,13 +11,11 @@
     type Side,
     type Agreement,
   } from '$lib/domain/territory';
-  import { exportImage } from '$lib/browser/map';
   import {
     RotateCw,
     FlipHorizontal2,
     FlipVertical2,
     ArrowRightLeft,
-    Image,
     Lock,
   } from '@lucide/svelte';
   let {
@@ -54,9 +52,6 @@
   </button>
   <button aria-pressed={territory} onclick={() => (territory = true)}>
     {t.territory}{#if a.locked}<Lock size={14} />{/if}
-  </button>
-  <button class="share" onclick={() => exportImage(plan, t, true)}>
-    <Image size={16} />{t.territoryImage}
   </button>
 </nav>
 {#if territory}
@@ -141,10 +136,7 @@
   .transforms {
     margin-bottom: 12px;
   }
-  .share {
-    margin-left: auto;
-    color: var(--gold);
-  }
+
   .templates {
     margin: 14px 0;
   }
@@ -181,11 +173,6 @@
   @media (max-width: 1050px) {
     .samples {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 640px) {
-    .share {
-      margin-left: 0;
     }
   }
 </style>

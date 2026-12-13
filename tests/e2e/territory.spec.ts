@@ -28,7 +28,7 @@ test('Le compteur suit la sélection avant validation et le verrou protège la f
 });
 async function snapshot(page: Page) {
   const pending = page.waitForEvent('download');
-  await page.locator('.share').click();
+  await page.getByRole('button', { name: 'Exporter les territoires' }).click();
   const image = await pending;
   expect(image.suggestedFilename()).toBe('kvk-territories.png');
   return createHash('sha256')
@@ -81,5 +81,11 @@ test('Le PNG de négociation ne révèle ni titre ni affectations', async ({
   await page.locator('#title').blur();
   await page.locator('canvas').click({ position: { x: 72, y: 72 } });
   await expect(page.locator('strong')).toHaveText('1 / 588');
+  const full = page.waitForEvent('download');
+  await page
+    .getByRole('button', { name: 'Exporter le déploiement complet' })
+    .click();
+  expect((await full).suggestedFilename()).toBe('kvk.png');
+  await page.locator('.modes button').nth(1).click();
   expect(await snapshot(page)).toBe(before);
 });

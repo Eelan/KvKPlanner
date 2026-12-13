@@ -9,14 +9,23 @@
     t,
     commit,
     language,
+    territory,
     changeLanguage,
   }: {
     plan: Plan;
     t: Labels;
     commit: (plan: Plan) => void;
     language: Language;
+    territory: boolean;
     changeLanguage: (language: Language) => void;
   } = $props();
+  const imageLabel = $derived(
+    territory
+      ? t.territoryImage
+      : plan.agreement.enabled
+        ? t.fullImage
+        : t.image,
+  );
   let file: HTMLInputElement;
   async function loadFile() {
     const json = file.files?.[0];
@@ -97,10 +106,10 @@
     <Download size={19} />
   </button>
   <button
-    title={plan.agreement.enabled ? t.fullImage : t.image}
-    aria-label={plan.agreement.enabled ? t.fullImage : t.image}
+    title={imageLabel}
+    aria-label={imageLabel}
     class="gold"
-    onclick={() => exportImage(plan, t)}
+    onclick={() => exportImage(plan, t, territory)}
   >
     <Image size={19} />
   </button>

@@ -92,7 +92,7 @@
 
 <svelte:head><title>{t.brand} · Last Asylum</title></svelte:head>
 <svelte:window onlanguagechange={detect} />
-<PlanHeader {plan} {t} {language} {changeLanguage} {commit} />
+<PlanHeader {territory} {plan} {t} {language} {changeLanguage} {commit} />
 <main>
   <aside>
     <AgreementPanel {plan} {stats} {t} {language} {commit} {showTerritory} />

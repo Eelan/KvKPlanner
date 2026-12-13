@@ -74,7 +74,7 @@
   "conflicts": "Placements hors territoire",
   "release": "Libérer les cases en conflit",
   "confirmRelease": "Libérer uniquement les places occupées en zone adverse ou neutre ?",
-  "territoryImage": "Exporter le partage seul",
+  "territoryImage": "Exporter les territoires",
   "fullImage": "Exporter le déploiement complet",
   "drawHelp": "Choisissez un camp et tracez sa zone. La gomme rend les cases neutres.",
   "protectedZone": "Placement réservé à notre territoire",
