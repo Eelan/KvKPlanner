@@ -15,7 +15,7 @@
   "tags": "Afficher les tags",
   "overwrite": "Remplacer les autres alliances",
   "gameCoords": "Coordonnées du jeu",
-  "origin": "Origine en haut à gauche. Pas de 3 à vérifier en jeu.",
+  "origin": "Origine",
   "clear": "Vider la carte",
   "confirmClear": "Libérer toutes les places en conservant les alliances ?",
   "local": "Mode local · Sauvegarde dans ce navigateur",
@@ -46,5 +46,6 @@
   "pan": "Déplacer",
   "failure": "Échec de l’export.",
   "catalog": "Royaume 284",
-  "addRoster": "Ajouter toutes les alliances manquantes"
+  "addRoster": "Ajouter toutes les alliances manquantes",
+  "resetGrid": "Rétablir les coordonnées du jeu"
 }

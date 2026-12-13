@@ -21,7 +21,7 @@ Dans **Alliances → Royaume 284**, cliquer sur un tag ou ajouter toutes les all
 
 Les trois icônes de l’en-tête permettent d’importer un plan, d’exporter un plan modifiable ou d’exporter une image.
 
-Choisir une alliance, puis tracer sa zone. R active le rectangle, B le pinceau, E la gomme et P le déplacement après zoom. Ctrl ou Cmd + Z annule et Ctrl ou Cmd + Y rétablit. La gomme peut libérer les emplacements de toutes les alliances. Vérifier les coordonnées dans le jeu avant diffusion.
+Choisir une alliance, puis tracer sa zone. R active le rectangle, B le pinceau, E la gomme et P le déplacement après zoom. Ctrl ou Cmd + Z annule et Ctrl ou Cmd + Y rétablit. La gomme peut libérer les emplacements de toutes les alliances. La grille utilise par défaut le centre du premier sanctuaire du royaume 284 en haut à gauche (449, 551). Chaque emplacement ajoute 3 à X vers la droite ou retire 3 à Y vers le bas. Le réglage Origine reste accessible pour corriger un alignement particulier. Les obstacles temporaires ne sont pas détectés.
 
 Un seul plan est enregistré par origine dans le navigateur. Plusieurs onglets peuvent se remplacer mutuellement. Exporter le JSON avant de changer de machine, de domaine ou de port. L’export PNG sert au partage visuel.
 

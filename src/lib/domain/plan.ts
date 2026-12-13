@@ -22,6 +22,14 @@ export const colors = [
   '#96b6c8',
 ];
 
+// First sanctuary centre at the northwest corner of the S284 deployment zone.
+export const GAME_GRID = {
+  originX: 449,
+  originY: 551,
+  dirX: 1,
+  dirY: -1,
+} as const;
+
 export function createPlan(title: string): Plan {
   return {
     version: 1,
@@ -31,11 +39,8 @@ export function createPlan(title: string): Plan {
     ],
     cells: Array(SIZE ** 2).fill(null),
     settings: {
-      gameCoords: false,
-      originX: 0,
-      originY: 0,
-      dirX: 1,
-      dirY: 1,
+      gameCoords: true,
+      ...GAME_GRID,
       tags: true,
       overwrite: false,
     },
@@ -70,6 +75,11 @@ export type Plan = z.infer<typeof schema>;
 export type Alliance = z.infer<typeof allianceSchema>;
 export function parsePlan(json: string): Plan {
   const plan = schema.parse(JSON.parse(json));
+  // Upgrade only the original, unconfigured v1 preset. Keep manual alignments.
+  const { originX, originY, dirX, dirY } = plan.settings;
+  if (originX === 0 && originY === 0 && dirX === 1 && dirY === 1) {
+    Object.assign(plan.settings, GAME_GRID, { gameCoords: true });
+  }
   const ids = new Set(plan.alliances.map((a) => a.id));
   const tags = new Set(plan.alliances.map((a) => a.tag.toUpperCase()));
   if (ids.size !== plan.alliances.length || tags.size !== ids.size)

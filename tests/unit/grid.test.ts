@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import { createPlan, parsePlan } from '../../src/lib/domain/plan';
-import { paint, SIZE } from '../../src/lib/domain/grid';
+import { coordinates, paint, SIZE } from '../../src/lib/domain/grid';
 
 test('Le pinceau traverse la cité sans lui attribuer de place', () => {
   const plan = createPlan('284');
@@ -25,4 +25,40 @@ test('Une ancienne sauvegarde contenant la cité est normalisée', () => {
   const imported = parsePlan(JSON.stringify(plan));
   expect(imported.cells[17 * SIZE + 17]).toBeNull();
   expect(imported.cells[0]).toBe('nova');
+});
+test.each([
+  [0, 0, 449, 551],
+  [1, 0, 452, 551],
+  [2, 0, 455, 551],
+  [0, 1, 449, 548],
+  [1, 1, 452, 548],
+  [0, 2, 449, 545],
+  [17, 17, 500, 500],
+  [34, 34, 551, 449],
+])('S284 : colonne %i, ligne %i → X %i Y %i', (col, row, x, y) => {
+  expect(coordinates(createPlan('284').settings, col, row)).toEqual([x, y]);
+});
+
+test('Un plan v1 sans réglage adopte les coordonnées du jeu sans déplacer les alliances', () => {
+  const old = createPlan('284');
+  old.cells[0] = 'nova';
+  Object.assign(old.settings, {
+    gameCoords: false,
+    originX: 0,
+    originY: 0,
+    dirY: 1,
+  });
+  const migrated = parsePlan(JSON.stringify(old));
+  expect(coordinates(migrated.settings, 1, 1)).toEqual([452, 548]);
+  expect(migrated.cells).toEqual(old.cells);
+});
+
+test('Un alignement manuel et la numérotation simple restent disponibles', () => {
+  const plan = createPlan('284');
+  plan.settings.originX = 488;
+  expect(parsePlan(JSON.stringify(plan))).toEqual(plan);
+  plan.settings.gameCoords = false;
+  expect(coordinates(parsePlan(JSON.stringify(plan)).settings, 0, 0)).toEqual([
+    1, 1,
+  ]);
 });

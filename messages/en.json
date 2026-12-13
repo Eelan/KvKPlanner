@@ -15,7 +15,7 @@
   "tags": "Show tags",
   "overwrite": "Overwrite other alliances",
   "gameCoords": "Game coordinates",
-  "origin": "Top left origin. Verify the 3-unit spacing in game.",
+  "origin": "Origin",
   "clear": "Clear map",
   "confirmClear": "Free all spots and keep alliances?",
   "local": "Local mode · Autosaved in this browser",
@@ -46,5 +46,6 @@
   "pan": "Pan",
   "failure": "Export failed.",
   "catalog": "Kingdom 284",
-  "addRoster": "Add all missing alliances"
+  "addRoster": "Add all missing alliances",
+  "resetGrid": "Restore game coordinates"
 }
