@@ -15,7 +15,7 @@ Ce dépôt est autonome. Travailler depuis sa racine avec npm et son package-loc
 
 - Svelte 5, SvelteKit statique, TypeScript strict. Aucune API navigateur dans domain. Accéder au navigateur après montage ou dans les événements.
 - Conserver les imports JSON v1, la clé de stockage existante, la cité protégée et les instantanés immuables après validation d’un geste.
-- Ajouter les textes dans messages/fr.json et messages/en.json. Relancer npm run messages. Ne pas modifier les sorties générées dans src/lib/paraglide, build, .svelte-kit ou node_modules.
+- Ajouter les textes dans messages/en.json, messages/fr.json et messages/ru.json. Relancer npm run messages. Ne pas modifier les sorties générées dans src/lib/paraglide, build, .svelte-kit ou node_modules.
 - Ne pas coder le nom du dépôt dans les liens. Toute évolution doit fonctionner sur un sous-chemin Pages.
 - Ne pas publier de secrets, de profils ou de plans privés. Utiliser des exemples fictifs pour les tests.
 

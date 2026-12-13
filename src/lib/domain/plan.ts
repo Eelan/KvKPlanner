@@ -8,6 +8,18 @@ export const colors = [
   '#ea82ae',
   '#ad97ff',
   '#e5db68',
+  '#db6262',
+  '#57c8ec',
+  '#b1d44e',
+  '#e194ec',
+  '#5a76cc',
+  '#c99773',
+  '#38a396',
+  '#f87840',
+  '#e3c9b8',
+  '#81994c',
+  '#9974b0',
+  '#96b6c8',
 ];
 
 export function createPlan(title: string): Plan {
@@ -34,10 +46,7 @@ const direction = z.union([z.literal(1), z.literal(-1)]);
 const origin = z.int().min(-MAX_ORIGIN).max(MAX_ORIGIN);
 export const allianceSchema = z.object({
   id: z.string().min(1),
-  tag: z
-    .string()
-    .regex(/^[-_A-Za-z0-9]{1,6}$/)
-    .toUpperCase(),
+  tag: z.string().regex(/^[-_A-Za-z0-9]{1,6}$/),
   name: z.string().max(60).default(''),
   color: z.string().regex(/^#[a-f0-9]{6}$/i),
   target: z.int().min(1).max(CAPACITY).nullable().default(null),
@@ -62,7 +71,7 @@ export type Alliance = z.infer<typeof allianceSchema>;
 export function parsePlan(json: string): Plan {
   const plan = schema.parse(JSON.parse(json));
   const ids = new Set(plan.alliances.map((a) => a.id));
-  const tags = new Set(plan.alliances.map((a) => a.tag));
+  const tags = new Set(plan.alliances.map((a) => a.tag.toUpperCase()));
   if (ids.size !== plan.alliances.length || tags.size !== ids.size)
     throw Error('Duplicate alliance');
   plan.cells.forEach((id, i) => {

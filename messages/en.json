@@ -2,8 +2,8 @@
   "brand": "KvK Planner",
   "title": "Kingdom 284 — KvK deployment",
   "importPlan": "Import",
-  "save": "Export JSON",
-  "image": "Export PNG",
+  "save": "Export",
+  "image": "Export image",
   "occupation": "Occupancy",
   "free": "free spots",
   "used": "assigned",
@@ -18,7 +18,7 @@
   "origin": "Top left origin. Verify the 3-unit spacing in game.",
   "clear": "Clear map",
   "confirmClear": "Free all spots and keep alliances?",
-  "local": "Autosaved in this browser",
+  "local": "Local mode · Autosaved in this browser",
   "warning": "Local storage unavailable or invalid. Export your plan.",
   "rect": "Rectangle",
   "brush": "Brush",
@@ -44,5 +44,8 @@
   "all": "All alliances",
   "zoom": "Zoom",
   "pan": "Pan",
-  "failure": "Export failed."
+  "failure": "Export failed.",
+  "autoLanguage": "Automatic",
+  "catalog": "Kingdom 284",
+  "addRoster": "Add all missing alliances"
 }

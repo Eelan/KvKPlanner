@@ -2,19 +2,27 @@
   import { Shield, Image, Upload, Download } from '@lucide/svelte';
   import { download, exportImage } from '$lib/browser/map';
   import { parsePlan, type Plan } from '$lib/domain/plan';
-  import type { Labels, Language } from '$lib/i18n';
+  import type { Labels } from '$lib/i18n';
+  import {
+    languages,
+    isLanguage,
+    type Preference,
+    type Language,
+  } from '$lib/languages';
   let {
     plan,
     t,
     commit,
     language,
+    preferred,
     changeLanguage,
   }: {
     plan: Plan;
     t: Labels;
     commit: (plan: Plan) => void;
     language: Language;
-    changeLanguage: (language: Language) => void;
+    preferred: Preference;
+    changeLanguage: (language: Preference) => void;
   } = $props();
   let file: HTMLInputElement;
   async function loadFile() {
@@ -41,11 +49,16 @@
   </div>
   <select
     aria-label={t.language}
-    value={language}
-    onchange={(e) =>
-      changeLanguage(e.currentTarget.value === 'en' ? 'en' : 'fr')}
+    value={preferred}
+    onchange={(e) => {
+      const code = e.currentTarget.value;
+      changeLanguage(isLanguage(code) ? code : 'auto');
+    }}
   >
-    <option value="fr">FR</option><option value="en">EN</option>
+    <option value="auto">{t.autoLanguage} · {language.toUpperCase()}</option>
+    {#each languages as code}<option value={code}>
+        {code.toUpperCase()}
+      </option>{/each}
   </select>
   <input
     type="file"
@@ -54,19 +67,30 @@
     accept=".json"
     onchange={loadFile}
   />
-  <button onclick={() => file.click()}>
-    <Upload size={16} />{t.importPlan}
+  <button
+    title={t.importPlan}
+    aria-label={t.importPlan}
+    onclick={() => file.click()}
+  >
+    <Upload size={19} />
   </button>
   <button
+    title={t.save}
+    aria-label={t.save}
     onclick={() =>
       download(
         new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' }),
         'kvk.json',
       )}
   >
-    <Download size={16} />{t.save}
+    <Download size={19} />
   </button>
-  <button class="gold" onclick={() => exportImage(plan, t)}>
-    <Image size={16} />{t.image}
+  <button
+    title={t.image}
+    aria-label={t.image}
+    class="gold"
+    onclick={() => exportImage(plan, t)}
+  >
+    <Image size={19} />
   </button>
 </header>

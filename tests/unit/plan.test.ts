@@ -4,6 +4,7 @@ import { createPlan, parsePlan, counts } from '../../src/lib/domain/plan';
 import { paint, coordinates } from '../../src/lib/domain/grid';
 import fr from '../../messages/fr.json';
 import en from '../../messages/en.json';
+import ru from '../../messages/ru.json';
 const start = { x: 0, y: 0 };
 test('La cité reste libre même en dessinant à rebours', () => {
   const plan = createPlan('284');
@@ -49,3 +50,5 @@ test('Import invalide', () => {
 });
 test('Traductions complètes', () =>
   assert.deepEqual(Object.keys(en).sort(), Object.keys(fr).sort()));
+test('Traductions russes complètes', () =>
+  assert.deepEqual(Object.keys(ru).sort(), Object.keys(en).sort()));

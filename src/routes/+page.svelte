@@ -1,6 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { labels, type Language } from '$lib/i18n';
+  import { labels } from '$lib/i18n';
+  import {
+    detectLanguage,
+    type Language,
+    type Preference,
+  } from '$lib/languages';
   import { createPlan, type Plan } from '$lib/domain/plan';
   import { CAPACITY, type Tool } from '$lib/domain/grid';
   import * as actions from '$lib/domain/history';
@@ -10,9 +15,16 @@
   import Alliances from '$lib/components/Alliances.svelte';
   import Board from '$lib/components/Board.svelte';
 
-  let language = $state<Language>('fr');
+  let preferred = $state<Preference>('auto');
+  let detected = $state<Language>('en');
+  let language = $derived(preferred === 'auto' ? detected : preferred);
+  function detect() {
+    detected = detectLanguage(
+      navigator.languages?.length ? navigator.languages : [navigator.language],
+    );
+  }
   let t = $derived(labels(language));
-  let history = $state.raw(actions.start(createPlan(labels('fr').title)));
+  let history = $state.raw(actions.start(createPlan(labels('en').title)));
   let plan = $derived(history.current);
   let selected = $state('nova');
   let tool = $state<Tool>('rect');
@@ -20,10 +32,10 @@
   let used = $derived(plan.cells.filter(Boolean).length);
 
   onMount(() => {
-    language = navigator.language.startsWith('en') ? 'en' : 'fr';
+    detect();
     let saved: Plan | null = null;
     try {
-      language = storage.loadLanguage(language);
+      preferred = storage.loadLanguage();
       saved = storage.loadPlan();
     } catch {
       warning = true;
@@ -34,10 +46,10 @@
   $effect(() => {
     document.documentElement.lang = language;
   });
-  function changeLanguage(next: Language) {
-    language = next;
+  function changeLanguage(next: Preference) {
+    preferred = next;
     try {
-      storage.saveLanguage(language);
+      storage.saveLanguage(next);
     } catch {
       warning = true;
     }
@@ -65,7 +77,8 @@
 </script>
 
 <svelte:head><title>{t.brand} · Last Asylum</title></svelte:head>
-<PlanHeader {plan} {t} {language} {changeLanguage} {commit} />
+<svelte:window onlanguagechange={detect} />
+<PlanHeader {plan} {t} {preferred} {language} {changeLanguage} {commit} />
 <main>
   <aside>
     <section>

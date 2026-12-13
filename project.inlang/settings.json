@@ -1,1 +1,14 @@
-{"baseLocale":"fr","locales":["fr","en"],"modules":["https://cdn.jsdelivr.net/npm/@inlang/plugin-message-format@4/dist/index.js"],"plugin.inlang.messageFormat":{"pathPattern":"./messages/{locale}.json"}}
+{
+  "baseLocale": "en",
+  "locales": [
+    "en",
+    "fr",
+    "ru"
+  ],
+  "modules": [
+    "https://cdn.jsdelivr.net/npm/@inlang/plugin-message-format@4/dist/index.js"
+  ],
+  "plugin.inlang.messageFormat": {
+    "pathPattern": "./messages/{locale}.json"
+  }
+}

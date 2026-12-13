@@ -20,7 +20,12 @@ test('Plan local, historique, traduction et fichiers', async ({ page }) => {
   await expect(total).toHaveText('1 / 1176');
   for (const ext of ['JSON', 'PNG']) {
     const pending = page.waitForEvent('download');
-    await page.getByText('Export ' + ext).click();
+    await page
+      .getByRole('button', {
+        name: ext === 'JSON' ? 'Export' : 'Export image',
+        exact: true,
+      })
+      .click();
     const file = await pending;
     expect(await file.failure()).toBeNull();
     if (ext === 'JSON') {

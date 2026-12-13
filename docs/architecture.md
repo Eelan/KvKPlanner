@@ -27,3 +27,15 @@ La clé locale est `nova-kvk-planner-v1`. Une évolution incompatible du format 
 ## Publication
 
 Le thème est local dans src/app.css. Le site pré-rendu ne dépend d’aucun paquet privé. Toute ressource envoyée au navigateur est consultable. Les documents de planification de l’écosystème sont conservés hors du dépôt public.
+
+## Du mode local au partage par royaume
+
+Le mode actuel reste local. Le répertoire de tags du royaume 284 est une liste statique facultative. Chaque ajout copie le tag dans le plan et lui affecte une couleur. Une modification ultérieure du répertoire ne changera pas les plans précédents.
+
+Pour une future version collaborative, distinguer trois objets :
+
+- Une adhésion relie un compte à un royaume avec un rôle de lecteur, éditeur ou administrateur. Les accès devront être contrôlés côté serveur pour chaque opération et chaque royaume.
+- Un plan appartient à un royaume et à un événement. Le registre des alliances peut évoluer indépendamment de ses instantanés.
+- Chaque révision conserve le plan, son auteur, sa date et la révision de départ. Un conflit doit proposer une comparaison ou une copie. Restaurer une version crée une nouvelle révision.
+
+Un lecteur pourrait consulter les versions autorisées, un éditeur créer des révisions et un administrateur gérer les adhésions. Un plan local ne serait transféré vers le royaume qu’après un choix explicite. Aucun compte, rôle ou historique distant n’est actif dans cette version.

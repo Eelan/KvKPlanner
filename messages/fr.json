@@ -2,8 +2,8 @@
   "brand": "Planificateur KvK",
   "title": "Royaume 284 — Déploiement KvK",
   "importPlan": "Importer",
-  "save": "Exporter JSON",
-  "image": "Exporter PNG",
+  "save": "Exporter",
+  "image": "Exporter en image",
   "occupation": "Occupation",
   "free": "places libres",
   "used": "attribuées",
@@ -18,7 +18,7 @@
   "origin": "Origine en haut à gauche. Pas de 3 à vérifier en jeu.",
   "clear": "Vider la carte",
   "confirmClear": "Libérer toutes les places en conservant les alliances ?",
-  "local": "Sauvegarde automatique dans ce navigateur",
+  "local": "Mode local · Sauvegarde dans ce navigateur",
   "warning": "Stockage local indisponible ou invalide. Exportez votre plan.",
   "rect": "Rectangle",
   "brush": "Pinceau",
@@ -44,5 +44,8 @@
   "all": "Toutes les alliances",
   "zoom": "Zoom",
   "pan": "Déplacer",
-  "failure": "Échec de l’export."
+  "failure": "Échec de l’export.",
+  "autoLanguage": "Automatique",
+  "catalog": "Royaume 284",
+  "addRoster": "Ajouter toutes les alliances manquantes"
 }

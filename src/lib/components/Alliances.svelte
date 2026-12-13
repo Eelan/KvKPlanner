@@ -2,6 +2,12 @@
   import { colors, counts, type Plan, type Alliance } from '$lib/domain/plan';
   import { CAPACITY } from '$lib/domain/grid';
   import type { Labels } from '$lib/i18n';
+  import {
+    kingdom284,
+    missingTags,
+    addFromKingdom,
+    type KingdomTag,
+  } from '$lib/domain/kingdom284';
   import { Pencil, Plus } from '@lucide/svelte';
   let {
     plan,
@@ -16,6 +22,12 @@
     select: (id: string) => void;
     commit: (plan: Plan) => void;
   } = $props();
+  let missing = $derived(missingTags(plan));
+  function addKnown(tag?: KingdomTag) {
+    const next = addFromKingdom(plan, tag);
+    commit(next);
+    if (tag || !selected) select(next.alliances.at(-1)?.id ?? '');
+  }
   let dialog: HTMLDialogElement;
   let draft = $state<Alliance>({
     id: '',
@@ -27,7 +39,8 @@
   let totals = $derived(counts(plan));
   let duplicate = $derived(
     plan.alliances.some(
-      (a) => a.id !== draft.id && a.tag === draft.tag.toUpperCase(),
+      (a) =>
+        a.id !== draft.id && a.tag.toUpperCase() === draft.tag.toUpperCase(),
     ),
   );
   function open(a?: Alliance) {
@@ -51,7 +64,7 @@
     const a = {
       ...draft,
       id: draft.id || crypto.randomUUID?.() || String(Date.now()),
-      tag: draft.tag.toUpperCase(),
+      tag: draft.tag,
       target: draft.target || null,
     };
     commit({
@@ -95,6 +108,26 @@
     {/each}
   </div>
   <button id="add" onclick={() => open()}><Plus size={16} />{t.add}</button>
+  <details class="catalog">
+    <summary>
+      {t.catalog}
+      <span>{kingdom284.length - missing.length} / {kingdom284.length}</span>
+    </summary>
+    <div class="roster">
+      {#each kingdom284 as tag}
+        <button disabled={!missing.includes(tag)} onclick={() => addKnown(tag)}>
+          {tag}
+        </button>
+      {/each}
+      <button
+        class="bulk"
+        disabled={!missing.length}
+        onclick={() => addKnown()}
+      >
+        {t.addRoster}
+      </button>
+    </div>
+  </details>
   <p>{t.help}</p>
 </section>
 <dialog bind:this={dialog}>

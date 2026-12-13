@@ -1,6 +1,6 @@
 # KvKPlanner
 
-Planificateur bilingue de déploiement KvK pour Last Asylum: Plague. L’application fonctionne dans le navigateur, sans compte ni base distante. Ce répertoire contient tout le code nécessaire à sa compilation.
+Planificateur de déploiement KvK pour Last Asylum: Plague. L’application fonctionne dans le navigateur, sans compte ni base distante. Ce répertoire contient tout le code nécessaire à sa compilation.
 
 ## Démarrage
 
@@ -14,6 +14,12 @@ npm run dev
 Ouvrir [localhost:5173/kvk/](http://localhost:5173/kvk/). La première génération des traductions télécharge le module Inlang. Les fichiers générés sont ignorés par Git.
 
 ## Utilisation
+
+Le mode automatique suit les préférences linguistiques du navigateur parmi anglais, français et russe, avec l’anglais par défaut. Un choix manuel reste mémorisé jusqu’au retour en mode automatique.
+
+Dans **Alliances → Royaume 284**, cliquer sur un tag ou ajouter toutes les alliances manquantes. La liste provient d’un ancien plan de bataille. Les effectifs et les positions sont propres à chaque événement. Les alliances déjà présentes restent inchangées. L’ajout groupé s’annule en une seule action.
+
+Les trois icônes de l’en-tête permettent d’importer un plan, d’exporter un plan modifiable ou d’exporter une image.
 
 Choisir une alliance, puis tracer sa zone. R active le rectangle, B le pinceau, E la gomme et P le déplacement après zoom. Ctrl ou Cmd + Z annule et Ctrl ou Cmd + Y rétablit. La gomme peut libérer les emplacements de toutes les alliances. Vérifier les coordonnées dans le jeu avant diffusion.
 
