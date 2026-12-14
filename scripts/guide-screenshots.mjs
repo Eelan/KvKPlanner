@@ -3,7 +3,7 @@ import {chromium} from 'playwright';
 import {mkdir} from 'node:fs/promises';
 const browser=await chromium.launch();
 try {
-for(const lang of ['fr','en','ru']){
+for(const lang of ['fr','en','ru','de']){
 const page=await browser.newPage({locale:lang,viewport:{width:1250,height:2100}});
 page.setDefaultTimeout(10000);
 await page.goto('http://127.0.0.1:5173/kvk/',{waitUntil:'networkidle'});
@@ -18,7 +18,7 @@ await find('header select').selectOption(lang);
 await find('.catalog summary').click();
 for(const tag of ['AoA','RAVN'])await find('.roster').getByText(tag,{exact:true}).click();
 await shot('alliances',find('#list').locator('..'));
-await find('.toggle input').check();
+await find('.split-mode button').last().click();
 await find('.kingdoms input').last().fill('285');
 await find('.kingdoms input').last().blur();
 await shot('agreement',find('.agreement'));

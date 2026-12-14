@@ -1,6 +1,6 @@
 import { agreementSchema, initialAgreement } from './territory';
 import { z } from 'zod';
-import { SIZE, CAPACITY, inCity } from './grid';
+import { SIZE, CAPACITY, inCity, GAME_GRID } from './grid';
 export const MAX_ORIGIN = Number.MAX_SAFE_INTEGER - SIZE * 3;
 export const colors = [
   '#56d8b2',
@@ -22,14 +22,6 @@ export const colors = [
   '#9974b0',
   '#96b6c8',
 ];
-
-// First sanctuary centre at the northwest corner of the S284 deployment zone.
-export const GAME_GRID = {
-  originX: 449,
-  originY: 551,
-  dirX: 1,
-  dirY: -1,
-} as const;
 
 export function createPlan(title: string): Plan {
   return {
@@ -79,11 +71,12 @@ export type Alliance = z.infer<typeof allianceSchema>;
 export function parsePlan(json: string): Plan {
   const plan = schema.parse(JSON.parse(json));
   if (plan.agreement.home !== 284) throw Error('Unsupported kingdom');
-  // Upgrade only the original, unconfigured v1 preset. Keep manual alignments.
+  // Preserve the v1 file shape while dropping custom axes from older plans.
   const { originX, originY, dirX, dirY } = plan.settings;
   if (originX === 0 && originY === 0 && dirX === 1 && dirY === 1) {
-    Object.assign(plan.settings, GAME_GRID, { gameCoords: true });
+    plan.settings.gameCoords = true;
   }
+  Object.assign(plan.settings, GAME_GRID);
   const ids = new Set(plan.alliances.map((a) => a.id));
   const tags = new Set(plan.alliances.map((a) => a.tag.toUpperCase()));
   if (ids.size !== plan.alliances.length || tags.size !== ids.size)

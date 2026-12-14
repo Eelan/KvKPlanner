@@ -1,7 +1,6 @@
 <script lang="ts">
   import {
     paintTerritory,
-    occupancy,
     kingdomLabel,
     type Side,
   } from '$lib/domain/territory';
@@ -42,7 +41,7 @@
     plan: Plan;
     territory: boolean;
     side: Side;
-    preview: ReturnType<typeof occupancy> | null;
+    preview: Plan | null;
     t: Labels;
     selected: string;
     commit: (plan: Plan) => void;
@@ -147,7 +146,7 @@
       ? paintTerritory(stroke.draft.agreement, stroke.start, point, tool, side)
       : paint(stroke.draft, stroke.start, point, tool, selected);
     if (tool === 'brush') stroke.start = point;
-    preview = occupancy(stroke.draft);
+    preview = { ...stroke.draft };
     hint =
       !territory &&
       tool !== 'erase' &&

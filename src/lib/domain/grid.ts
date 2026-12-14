@@ -2,6 +2,13 @@ import type { Plan } from './plan';
 export type Point = { x: number; y: number };
 export type Tool = 'rect' | 'brush' | 'erase' | 'pan';
 export const SIZE = 35;
+// Fixed first sanctuary centre and axis directions, also written to v1 exports.
+export const GAME_GRID = {
+  originX: 449,
+  originY: 551,
+  dirX: 1,
+  dirY: -1,
+} as const;
 export const CITY = 7;
 export const CAPACITY = SIZE ** 2 - CITY ** 2;
 export function inCity(x: number, y: number) {
@@ -12,8 +19,8 @@ export function inCity(x: number, y: number) {
 export function coordinates(settings: Plan['settings'], x: number, y: number) {
   if (!settings.gameCoords) return [x + 1, y + 1];
   return [
-    settings.originX + 3 * x * settings.dirX,
-    settings.originY + 3 * y * settings.dirY,
+    GAME_GRID.originX + 3 * x * GAME_GRID.dirX,
+    GAME_GRID.originY + 3 * y * GAME_GRID.dirY,
   ];
 }
 

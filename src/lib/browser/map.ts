@@ -40,7 +40,7 @@ const cell = 48,
 export const width = SIZE * cell + 2 * margin;
 const gold = '#edc47d';
 
-function ink(color: string) {
+export function ink(color: string) {
   const [r, g, b] = color
     .slice(1)
     .match(/../g)!

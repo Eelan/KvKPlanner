@@ -53,10 +53,13 @@ test('Un plan v1 sans réglage adopte les coordonnées du jeu sans déplacer les
   expect(migrated.cells).toEqual(old.cells);
 });
 
-test('Un alignement manuel et la numérotation simple restent disponibles', () => {
+test('Un ancien alignement est remplacé sans déplacer les places ni perdre le mode grille', () => {
   const plan = createPlan('284');
   plan.settings.originX = 488;
-  expect(parsePlan(JSON.stringify(plan))).toEqual(plan);
+  plan.cells[1] = 'nova';
+  const imported = parsePlan(JSON.stringify(plan));
+  expect(imported.settings.originX).toBe(449);
+  expect(imported.cells).toEqual(plan.cells);
   plan.settings.gameCoords = false;
   expect(coordinates(parsePlan(JSON.stringify(plan)).settings, 0, 0)).toEqual([
     1, 1,

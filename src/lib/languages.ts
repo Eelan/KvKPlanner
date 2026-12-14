@@ -1,4 +1,4 @@
-export const languages = ['en', 'fr', 'ru'] as const;
+export const languages = ['en', 'fr', 'ru', 'de'] as const;
 export type Language = (typeof languages)[number];
 export type Preference = Language | 'auto';
 export function isLanguage(value: unknown): value is Language {

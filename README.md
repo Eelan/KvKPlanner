@@ -15,13 +15,13 @@ Ouvrir [localhost:5173/kvk/](http://localhost:5173/kvk/). La première générat
 
 ## Utilisation
 
-Le sélecteur affiche directement la première langue du navigateur prise en charge parmi l’anglais, le français et le russe. À défaut, l’anglais est sélectionné. Choisir une autre langue mémorise ce choix. Revenir à la langue du navigateur réactive la détection.
+Le sélecteur affiche directement la première langue du navigateur prise en charge parmi l’anglais, le français, le russe et l’allemand. À défaut, l’anglais est sélectionné. Choisir une autre langue mémorise ce choix. Revenir à la langue du navigateur réactive la détection.
 
 Dans **Alliances → Royaume 284**, cliquer sur un tag ou ajouter toutes les alliances manquantes. La liste provient d’un ancien plan de bataille. Les effectifs et les positions sont propres à chaque événement. Les alliances déjà présentes restent inchangées. L’ajout groupé s’annule en une seule action.
 
 Les trois icônes de l’en-tête permettent d’importer un plan, d’exporter un plan modifiable ou d’exporter une image.
 
-Choisir une alliance, puis tracer sa zone. R active le rectangle, B le pinceau, E la gomme et P le déplacement après zoom. Ctrl ou Cmd + Z annule et Ctrl ou Cmd + Y rétablit. La gomme peut libérer les emplacements de toutes les alliances. La grille utilise par défaut le centre du premier sanctuaire du royaume 284 en haut à gauche (449, 551). Chaque emplacement ajoute 3 à X vers la droite ou retire 3 à Y vers le bas. Le réglage Origine reste accessible pour corriger un alignement particulier. Les obstacles temporaires ne sont pas détectés.
+Choisir une alliance, puis tracer sa zone. R active le rectangle, B le pinceau, E la gomme et P le déplacement après zoom. Ctrl ou Cmd + Z annule et Ctrl ou Cmd + Y rétablit. La gomme peut libérer les emplacements de toutes les alliances. La grille utilise par défaut le centre du premier sanctuaire du royaume 284 en haut à gauche (449, 551). Chaque emplacement ajoute 3 à X vers la droite ou retire 3 à Y vers le bas. Le mode Grille numérote les lignes et colonnes de 1 à 35. Les anciens plans conservent leurs placements et utilisent désormais les coordonnées fixes en mode Jeu. Les obstacles temporaires ne sont pas détectés.
 
 Un seul plan est enregistré par origine dans le navigateur. Plusieurs onglets peuvent se remplacer mutuellement. Exporter le JSON avant de changer de machine, de domaine ou de port. L’export PNG sert au partage visuel.
 

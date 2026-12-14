@@ -6,7 +6,7 @@ test('Le compteur suit la sélection avant validation et le verrou protège la f
   page,
 }) => {
   await page.goto('./');
-  await page.getByLabel('Accord territorial').check();
+  await page.getByRole('button', { name: 'Partagé', exact: true }).click();
   await page.locator('.sides button').last().click();
   const canvas = page.locator('canvas');
   await canvas.scrollIntoViewIfNeeded();
@@ -15,16 +15,34 @@ test('Le compteur suit la sélection avant validation et le verrou protège la f
   const point = (col: number) => box.x + (box.width * (108 + 48 * col)) / 1848;
   const y = box.y + (box.height * 108) / 1848;
   await page.mouse.move(point(0), y);
+  const neutral = page.locator('.split-mode path[fill="#909cad"]');
+  const original = await neutral.getAttribute('d');
   await page.mouse.down();
   await page.mouse.move(point(2), y);
+  await expect(neutral).not.toHaveAttribute('d', original!);
   const total = page.locator('strong');
   await expect(total).toHaveText('0 / 585');
   await page.mouse.up();
   await page.locator('.lock').click();
+  await expect(page.locator('.split-mode button').first()).toBeDisabled();
   await page.locator('.modes button').nth(1).click();
   await canvas.click({ position: { x: 72, y: 72 } });
   await expect(total).toHaveText('0 / 585');
   await expect(page.locator('.samples')).toHaveCount(0);
+});
+test('Le mode libre conserve le partage personnalisé', async ({ page }) => {
+  await page.goto('./');
+  const modes = page.getByRole('group', { name: 'Accord territorial' });
+  const free = modes.getByRole('button', { name: 'Libre' });
+  const shared = modes.getByRole('button', { name: 'Partagé' });
+  await expect(free).toHaveAttribute('aria-pressed', 'true');
+  await shared.click();
+  await page.getByRole('button', { name: 'Tout neutraliser' }).click();
+  await expect(page.locator('strong')).toHaveText('0 / 0');
+  await free.click();
+  await expect(page.locator('strong')).toHaveText('0 / 1176');
+  await shared.click();
+  await expect(page.locator('strong')).toHaveText('0 / 0');
 });
 async function snapshot(page: Page) {
   const pending = page.waitForEvent('download');
@@ -40,7 +58,7 @@ test('Frontières, verrouillage, sauvegarde et conflits', async ({ page }) => {
   const first = { position: { x: 72, y: 72 } };
   const canvas = page.locator('canvas');
   await canvas.click(first);
-  await page.getByLabel('Accord territorial').check();
+  await page.getByRole('button', { name: 'Partagé', exact: true }).click();
   const total = page.locator('strong');
   await expect(total).toHaveText('1 / 588');
   const enemy = page.locator('.kingdoms input').last();
@@ -74,7 +92,7 @@ test('Le PNG de négociation ne révèle ni titre ni affectations', async ({
   page,
 }) => {
   await page.goto('./');
-  await page.getByLabel('Accord territorial').check();
+  await page.getByRole('button', { name: 'Partagé', exact: true }).click();
   const before = await snapshot(page);
   await page.locator('.modes button').first().click();
   await page.locator('#title').fill('Private title');

@@ -14,7 +14,7 @@ test('Le guide conserve la langue et laisse le plan ouvert', async ({
   await expect(page.locator('canvas')).toBeVisible();
 });
 
-for (const language of ['fr', 'en', 'ru']) {
+for (const language of ['fr', 'en', 'ru', 'de']) {
   test('Guide illustré sur mobile · ' + language, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto('./guide/?lang=' + language);

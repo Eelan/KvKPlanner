@@ -66,6 +66,10 @@
         <path fill="#fff" d="M0 0h60v40H0z" />
         <path fill="#002395" d="M0 0h20v40H0z" />
         <path fill="#ed2939" d="M40 0h20v40H40z" />
+      {:else if language === 'de'}
+        <path fill="#000" d="M0 0h60v40H0z" />
+        <path fill="#dd0000" d="M0 13.33h60v26.67H0z" />
+        <path fill="#ffce00" d="M0 26.67h60V40H0z" />
       {:else if language === 'ru'}
         <path fill="#fff" d="M0 0h60v40H0z" />
         <path fill="#0039a6" d="M0 13.33h60v26.67H0z" />

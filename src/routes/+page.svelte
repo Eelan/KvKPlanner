@@ -34,8 +34,8 @@
   let warning = $state(false);
   let territory = $state(false);
   let side = $state<Side>('home');
-  let preview = $state.raw<ReturnType<typeof occupancy> | null>(null);
-  let stats = $derived(preview ?? occupancy(plan));
+  let preview = $state.raw<Plan | null>(null);
+  let stats = $derived(occupancy(preview ?? plan));
   let used = $derived(stats.used);
   let capacity = $derived(stats.home);
   function showTerritory(show: boolean) {
@@ -229,6 +229,9 @@
       {#if !readonly}<AgreementPanel
           {plan}
           {stats}
+          zones={preview && territory
+            ? preview.agreement.zones.slice()
+            : plan.agreement.zones}
           {t}
           {language}
           {commit}
@@ -249,7 +252,7 @@
         </div>
       </section>
       {#if !readonly}<Alliances {plan} {selected} {select} {commit} {t} />
-        <MapSettings {plan} {t} {commit} />
+        <MapSettings {plan} {selected} {t} {commit} />
         <button
           class="danger"
           id="clear"

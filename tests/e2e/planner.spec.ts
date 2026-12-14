@@ -51,7 +51,7 @@ test('Écraser reste indépendant des outils et disparaît dans Territoires', as
   await toggle.click();
   await page.getByRole('button', { name: 'Pinceau' }).click();
   await expect(toggle).toBeChecked();
-  await page.getByLabel('Accord territorial').check();
+  await page.getByRole('button', { name: 'Partagé', exact: true }).click();
   await expect(toggle).toHaveCount(0);
   await page.getByRole('button', { name: 'Déploiement', exact: true }).click();
   await expect(toggle).toBeChecked();

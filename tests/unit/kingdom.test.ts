@@ -33,7 +33,9 @@ test('Les plans existants gardent leurs cases et les tags ne sont pas dupliqués
 });
 test('Choix du navigateur et anglais par défaut', () => {
   expect(detectLanguage(['ru-RU'])).toBe('ru');
-  expect(detectLanguage(['de-DE', 'fr-CA', 'en'])).toBe('fr');
+  expect(detectLanguage(['de-DE', 'fr-CA', 'en'])).toBe('de');
+  expect(detectLanguage(['de-CH'])).toBe('de');
+  expect(detectLanguage(['it-IT', 'fr-CA', 'en'])).toBe('fr');
   expect(detectLanguage(['pt-BR'])).toBe('en');
   expect(detectLanguage([])).toBe('en');
 });

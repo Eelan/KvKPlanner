@@ -11,11 +11,13 @@
   import type { Labels } from '$lib/i18n';
   import type { Language } from '$lib/languages';
   import { Lock, LockOpen } from '@lucide/svelte';
+  import TerritoryMiniature from './TerritoryMiniature.svelte';
   let {
     plan,
     t,
     language,
     stats,
+    zones,
     commit,
     showTerritory,
   }: {
@@ -23,6 +25,7 @@
     t: Labels;
     language: Language;
     stats: ReturnType<typeof occupancy>;
+    zones: Agreement['zones'];
     commit: (plan: Plan) => void;
     showTerritory: (show: boolean) => void;
   } = $props();
@@ -44,17 +47,23 @@
 </script>
 
 <section class="agreement">
-  <label class="toggle">
-    <input
-      type="checkbox"
-      checked={a.enabled}
-      disabled={a.locked}
-      onchange={(e) => {
-        update({ enabled: e.currentTarget.checked });
-        showTerritory(e.currentTarget.checked);
-      }}
-    />{t.agreement}
-  </label>
+  <h2 id="agreement-title">{t.agreement}</h2>
+  <div class="split-mode" role="group" aria-labelledby="agreement-title">
+    {#each [false, true] as shared}
+      <button
+        aria-pressed={a.enabled === shared}
+        disabled={a.locked}
+        onclick={() => {
+          if (a.enabled === shared) return;
+          update({ enabled: shared });
+          showTerritory(shared);
+        }}
+      >
+        <TerritoryMiniature zones={shared ? zones : undefined} />
+        {shared ? t.sharedMode : t.openMode}
+      </button>
+    {/each}
+  </div>
   {#if a.enabled}
     <div class="kingdoms">
       {#each ['home', 'enemy'] as field}
@@ -123,16 +132,30 @@
         </button>
       </div>
     {/if}
-  {:else}<p>{t.territoryHelp}</p>{/if}
+  {/if}
 </section>
 
 <style>
-  .toggle {
-    margin: 0;
-    color: var(--gold);
-    font-weight: 700;
+  h2 {
+    margin-bottom: 10px;
+  }
+  .split-mode {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .split-mode button {
+    padding: 6px 3px;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .split-mode button:disabled[aria-pressed='true'] {
+    opacity: 1;
   }
   .kingdoms {
+    margin-top: 10px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
@@ -147,7 +170,7 @@
     font-size: 14px;
   }
   .bar {
-    margin: 16px 0 10px;
+    margin: 12px 0 8px;
     height: 7px;
     display: flex;
     overflow: hidden;
@@ -165,7 +188,7 @@
   .row {
     display: grid;
     grid-template-columns: 12px 1fr auto 56px;
-    margin-top: 5px;
+    margin-top: 3px;
   }
   .row span:last-child {
     text-align: right;

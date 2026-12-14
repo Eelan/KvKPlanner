@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { Plan } from '$lib/domain/plan';
   import type { Labels } from '$lib/i18n';
-  import { SIZE, CITY, type Tool } from '$lib/domain/grid';
+  import TerritoryMiniature from './TerritoryMiniature.svelte';
+  import { type Tool } from '$lib/domain/grid';
   import {
     presets,
     template,
@@ -64,36 +65,9 @@
             aria-pressed={example.zones.every((v, i) => a.zones[i] === v)}
             onclick={() => setZones(example.zones.slice())}
           >
-            <svg viewBox="0 0 35 35" aria-hidden="true">
-              <rect
-                width={SIZE}
-                height={SIZE}
-                fill={example.key === 'blank' ? '#909cad' : '#75abff'}
-              />
-              <path
-                fill="#56d8b2"
-                d={example.zones
-                  .map((v, i) =>
-                    v === 'home'
-                      ? 'M' +
-                        (i % SIZE) +
-                        ' ' +
-                        Math.floor(i / SIZE) +
-                        'h1v1h-1Z'
-                      : '',
-                  )
-                  .join('')}
-              />
-              <rect
-                x={(SIZE - CITY) / 2}
-                y={(SIZE - CITY) / 2}
-                width={CITY}
-                height={CITY}
-                fill="#312b26"
-                stroke="#edc47d"
-                stroke-width=".6"
-              />
-            </svg>{t[example.key]}
+            <TerritoryMiniature zones={example.zones} size={46} />{t[
+              example.key
+            ]}
           </button>
         {/each}
       </div>
@@ -151,12 +125,6 @@
     font-size: 12px;
     line-height: 1.25;
     overflow-wrap: anywhere;
-  }
-  .samples svg {
-    width: 46px;
-    max-width: 100%;
-    border-radius: 4px;
-    shape-rendering: crispEdges;
   }
   .sides {
     margin-top: 8px;

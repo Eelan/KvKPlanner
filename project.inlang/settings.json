@@ -3,7 +3,8 @@
   "locales": [
     "en",
     "fr",
-    "ru"
+    "ru",
+    "de"
   ],
   "modules": [
     "https://cdn.jsdelivr.net/npm/@inlang/plugin-message-format@4/dist/index.js"

@@ -1,84 +1,120 @@
 <script lang="ts">
-  import { GAME_GRID, MAX_ORIGIN, type Plan } from '$lib/domain/plan';
+  import { Crosshair, Grid3X3 } from '@lucide/svelte';
+  import { ink } from '$lib/browser/map';
+  import type { Plan } from '$lib/domain/plan';
   import type { Labels } from '$lib/i18n';
   let {
     plan,
+    selected,
     t,
     commit,
-  }: { plan: Plan; t: Labels; commit: (plan: Plan) => void } = $props();
-  const custom = $derived(
-    Object.entries(GAME_GRID).some(
-      ([key, value]) => plan.settings[key as keyof typeof GAME_GRID] !== value,
-    ),
-  );
-  const options = ['tags', 'gameCoords'] as const;
-  function settings(changes: Partial<Plan['settings']>) {
-    commit({ ...plan, settings: { ...plan.settings, ...changes } });
+  }: { plan: Plan; selected: string; t: Labels; commit: (plan: Plan) => void } =
+    $props();
+  const alliance = $derived(plan.alliances.find((a) => a.id === selected));
+  function set(key: 'tags' | 'gameCoords', value: boolean) {
+    if (plan.settings[key] !== value)
+      commit({ ...plan, settings: { ...plan.settings, [key]: value } });
   }
 </script>
 
-<section>
-  <details open>
-    <summary>{t.settings}</summary>
-    {#each options as key}
-      <label>
-        <input
-          type="checkbox"
-          checked={plan.settings[key]}
-          onchange={(e) => settings({ [key]: e.currentTarget.checked })}
-        />{t[key]}
-      </label>
-    {/each}
-    {#if plan.settings.gameCoords}
-      <details class="alignment">
-        <summary>
-          {t.origin} · X {plan.settings.originX} / Y {plan.settings.originY}
-        </summary>
-        {#each ['X', 'Y'] as axis}
-          {@const origin = axis === 'X' ? 'originX' : 'originY'}
-          {@const dir = axis === 'X' ? 'dirX' : 'dirY'}
-          <label>
-            {axis}<input
-              type="number"
-              required
-              min={-MAX_ORIGIN}
-              max={MAX_ORIGIN}
-              value={plan.settings[origin]}
-              onchange={(e) => {
-                if (e.currentTarget.checkValidity())
-                  settings({ [origin]: e.currentTarget.valueAsNumber });
-                else e.currentTarget.value = String(plan.settings[origin]);
-              }}
-            />
-            <select
-              aria-label={axis + ' ±'}
-              value={plan.settings[dir]}
-              onchange={(e) =>
-                settings({ [dir]: Number(e.currentTarget.value) })}
-            >
-              <option value={1}>+3</option><option value={-1}>−3</option>
-            </select>
-          </label>
-        {/each}
-        {#if custom}<button type="button" onclick={() => settings(GAME_GRID)}>
-            {t.resetGrid}
-          </button>{/if}
-      </details>
+<section class="map-settings">
+  <h2>{t.settings}</h2>
+  <button
+    class="tags"
+    role="switch"
+    aria-checked={plan.settings.tags}
+    onclick={() => set('tags', !plan.settings.tags)}
+  >
+    {#if alliance}
+      <span
+        class="badge"
+        aria-hidden="true"
+        style:background={alliance.color}
+        style:color={ink(alliance.color)}
+      >
+        {alliance.tag}
+      </span>
     {/if}
-  </details>
+    {t.tags}
+    <span class="track" aria-hidden="true"></span>
+  </button>
+  <fieldset>
+    <legend>{t.coordinates}</legend>
+    <div class="choices">
+      <button
+        aria-pressed={plan.settings.gameCoords}
+        onclick={() => set('gameCoords', true)}
+      >
+        <Crosshair size={16} />{t.gameCoords}
+      </button>
+      <button
+        aria-pressed={!plan.settings.gameCoords}
+        onclick={() => set('gameCoords', false)}
+      >
+        <Grid3X3 size={16} />{t.gridCoords}
+      </button>
+    </div>
+  </fieldset>
 </section>
 
 <style>
-  .alignment {
-    margin-top: 12px;
+  h2 {
+    margin-bottom: 10px;
   }
-  .alignment summary {
-    text-transform: none;
-    letter-spacing: normal;
-    color: var(--muted);
-    font-size: 13px;
+  .tags {
+    width: 100%;
+    text-align: left;
+    justify-content: flex-start;
+    background: none;
+    padding: 6px 0;
+    border: none;
+    gap: 8px;
   }
-  .alignment button {
-    margin-top: 10px;
+  .tags:hover {
+    color: var(--gold);
+  }
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 4px;
+  }
+  .track {
+    margin-left: auto;
+    background: #546277;
+    border-radius: 20px;
+    min-width: 33px;
+    padding: 3px;
+    display: flex;
+  }
+  .track::after {
+    content: '';
+    background: white;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+  }
+  [aria-checked='true'] .track {
+    background: var(--gold);
+    justify-content: flex-end;
+  }
+  [aria-checked='true'] .track::after {
+    background: #161e29;
+  }
+  fieldset {
+    border-top: 1px solid var(--line);
+    margin-top: 8px;
+    min-width: 0;
+  }
+  legend {
+    float: left;
+    width: 100%;
+    padding: 12px 0 8px;
+  }
+  .choices {
+    clear: both;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
 </style>
