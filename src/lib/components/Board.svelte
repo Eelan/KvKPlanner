@@ -191,11 +191,31 @@
       disabled={(readonly || (territory && plan.agreement.locked)) &&
         key !== 'pan'}
       aria-pressed={tool === key}
+      title={key === 'pan' ? t.pan : undefined}
+      aria-label={t[key]}
       onclick={() => (tool = key)}
     >
-      <Icon size={16} />{t[key]}
+      <Icon size={16} />{#if key !== 'pan'}{t[key]}{/if}
     </button>
   {/each}
+  {#if !territory && !readonly}
+    <div class="overwrite">
+      <button
+        role="switch"
+        aria-checked={plan.settings.overwrite}
+        title={t.overwriteHint}
+        aria-describedby="overwrite-help"
+        onclick={() =>
+          commit({
+            ...plan,
+            settings: { ...plan.settings, overwrite: !plan.settings.overwrite },
+          })}
+      >
+        <span aria-hidden="true"></span>{t.overwrite}
+      </button>
+      <small hidden id="overwrite-help">{t.overwriteHint}</small>
+    </div>
+  {/if}
   <button id="undo" aria-label={t.undo} disabled={!canUndo} onclick={undo}>
     <Undo2 size={17} />
   </button>
@@ -221,6 +241,7 @@
     {hint || t.cell}
   </span>
 </div>
+
 <div class="viewport" bind:this={view}>
   <canvas
     bind:this={canvas}
@@ -240,3 +261,48 @@
     }}
   ></canvas>
 </div>
+
+<style>
+  .overwrite {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .overwrite::before {
+    content: '';
+    height: 24px;
+    width: 1px;
+    background: #415066;
+  }
+  .overwrite span {
+    display: flex;
+    width: 30px;
+    border-radius: 20px;
+    padding: 3px;
+    background: #546277;
+  }
+  .overwrite span::before {
+    content: '';
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: white;
+  }
+  .overwrite [aria-checked='true'] {
+    background: #48291c;
+    color: #ffb47c;
+    border-color: #ef8c45;
+  }
+  .overwrite [aria-checked='true'] span {
+    justify-content: flex-end;
+    background: #ff994c;
+  }
+  .overwrite [aria-checked='true'] span::before {
+    background: #382115;
+  }
+  @media (max-width: 600px) {
+    .overwrite::before {
+      display: none;
+    }
+  }
+</style>

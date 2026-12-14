@@ -42,3 +42,17 @@ test('Plan local, historique, traduction et fichiers', async ({ page }) => {
   );
   expect(errors).toEqual([]);
 });
+test('Écraser reste indépendant des outils et disparaît dans Territoires', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const toggle = page.getByRole('switch', { name: 'Écraser' });
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await page.getByRole('button', { name: 'Pinceau' }).click();
+  await expect(toggle).toBeChecked();
+  await page.getByLabel('Accord territorial').check();
+  await expect(toggle).toHaveCount(0);
+  await page.getByRole('button', { name: 'Déploiement', exact: true }).click();
+  await expect(toggle).toBeChecked();
+});

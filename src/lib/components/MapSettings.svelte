@@ -11,7 +11,7 @@
       ([key, value]) => plan.settings[key as keyof typeof GAME_GRID] !== value,
     ),
   );
-  const options = ['tags', 'overwrite', 'gameCoords'] as const;
+  const options = ['tags', 'gameCoords'] as const;
   function settings(changes: Partial<Plan['settings']>) {
     commit({ ...plan, settings: { ...plan.settings, ...changes } });
   }

@@ -33,13 +33,14 @@ test('Connexion et retour local sans modifier le plan', async ({ page }) => {
     });
   });
   await page.goto('./');
-  await page.locator('canvas').click({ position: { x: 72, y: 72 } });
   const login = page
     .locator('header')
     .getByRole('button', { name: 'Connexion', exact: true });
   const logout = page.getByRole('button', { name: 'Déconnexion' });
   await expect(page.getByRole('switch', { name: 'Mode local' })).toHaveCount(0);
   await expect(login).toBeVisible();
+  await page.locator('canvas').click({ position: { x: 72, y: 72 } });
+  await expect(page.locator('strong')).toHaveText('1 / 1176');
   await expect(
     page.getByRole('button', { name: 'Déplacer la carte' }).locator('svg'),
   ).toBeVisible();
