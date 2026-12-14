@@ -1,0 +1,1 @@
+{{ $lang := or .Data.language .Data.kvk_language "en" }}{{ if eq $lang "fr" }}Confirmez votre adresse e-mail{{ else if eq $lang "ru" }}Подтвердите адрес электронной почты{{ else }}Confirm your email address{{ end }}

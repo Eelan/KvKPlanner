@@ -1,6 +1,6 @@
 # KvKPlanner
 
-Planificateur de déploiement KvK pour Last Asylum: Plague. L’application fonctionne dans le navigateur, sans compte ni base distante. Ce répertoire contient tout le code nécessaire à sa compilation.
+Planificateur de déploiement KvK pour Last Asylum: Plague. Le mode local fonctionne sans compte. La connexion ouvre le plan partagé du royaume 284. Ce répertoire contient tout le code nécessaire à sa compilation.
 
 ## Démarrage
 
@@ -55,3 +55,21 @@ BASE_PATH=/KvKPlanner npm run test:e2e
 ```
 
 Pour servir à la racine, utiliser une valeur vide. Voir [architecture](docs/architecture.md) et [consignes agents](AGENTS.md).
+
+## Plan partagé du 284
+
+Le brouillon local reste dans le navigateur. La connexion ouvre un historique séparé et la déconnexion restaure le brouillon. Une session se termine au rechargement. Les modifications du plan partagé sont temporaires jusqu’au clic sur **Publier le plan**. En cas de conflit, exporter le travail avant d’actualiser.
+
+Tous les comptes authentifiés non anonymes du projet peuvent consulter le plan. Le jeu ne certifie pas leur appartenance au royaume. Le royaume allié est fixé à 284. Le royaume adverse reste configurable.
+
+### Validation d’un éditeur
+
+1. Vérifier l’identité du joueur hors du site. Dans Supabase, ouvrir **Authentication → Users** et copier son UID après confirmation de son e-mail.
+2. Dans **Table Editor → kvk_editors**, ajouter une ligne avec cet UID dans `user_id`. La colonne `kingdom` vaut 284 par défaut.
+3. Demander au joueur de cliquer sur **Actualiser**. Pour révoquer son accès en écriture, supprimer cette ligne. La base vérifie le droit à chaque publication.
+
+Les tables et politiques sont décrites dans `supabase/migrations`. La migration initiale a déjà été appliquée sur Ravenhold. Le client contient uniquement la clé publique. Ne jamais y intégrer de clé administrateur.
+
+Avant la mise en ligne de la connexion, vérifier dans **Authentication → URL Configuration** les URL de redirection autorisées pour chaque environnement, chemin et barre finale compris. Tester les e-mails de confirmation et de récupération avec un compte dédié. Les tests navigateur simulent ces échanges.
+
+La balise `noindex` dans `src/app.html` concerne le référencement. Toute personne disposant du lien peut ouvrir le site.

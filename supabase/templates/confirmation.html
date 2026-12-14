@@ -1,0 +1,9 @@
+{{ $lang := or .Data.language .Data.kvk_language "en" }}
+<div style="background:#101721;padding:24px;font:16px/1.55 Arial,sans-serif;color:#edf2fa">
+<div style="max-width:480px;margin:auto">
+{{ $site := or .RedirectTo .SiteURL }}
+<p>{{ if eq $lang "fr" }}Vous avez demandé à créer un compte sur{{ else if eq $lang "ru" }}Вы запросили создание аккаунта на сайте{{ else }}You requested an account on{{ end }} <a style="color:#edc47d" href="{{ $site }}">{{ $site }}</a>.</p>
+<p>{{ if eq $lang "fr" }}Pour terminer votre inscription, confirmez votre adresse e-mail.{{ else if eq $lang "ru" }}Чтобы завершить регистрацию, подтвердите адрес электронной почты.{{ else }}Confirm your email address to finish signing up.{{ end }}</p>
+<p style="margin:26px 0"><a style="display:inline-block;background:#edc47d;color:#101721;text-decoration:none;padding:12px 18px;border-radius:6px;font-weight:bold" href="{{ .ConfirmationURL }}">{{ if eq $lang "fr" }}Confirmer mon adresse{{ else if eq $lang "ru" }}Подтвердить адрес{{ else }}Confirm my email{{ end }}</a></p>
+<p style="font-size:14px;color:#c0ccda">{{ if eq $lang "fr" }}Si vous n’avez pas demandé cette inscription, ignorez cet e-mail.{{ else if eq $lang "ru" }}Если вы не регистрировались, проигнорируйте это письмо.{{ else }}If you didn’t request this account, you can ignore this email.{{ end }}</p>
+</div></div>

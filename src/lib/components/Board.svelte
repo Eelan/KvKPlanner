@@ -20,7 +20,7 @@
     RectangleHorizontal,
     Brush,
     Eraser,
-    Hand,
+    Move,
     Undo2,
     Redo2,
   } from '@lucide/svelte';
@@ -34,6 +34,7 @@
     commit,
     undo,
     redo,
+    readonly,
     canUndo,
     canRedo,
     tool = $bindable(),
@@ -47,6 +48,7 @@
     commit: (plan: Plan) => void;
     undo: () => void;
     redo: () => void;
+    readonly: boolean;
     canUndo: boolean;
     canRedo: boolean;
     tool: Tool;
@@ -55,7 +57,7 @@
     rect: RectangleHorizontal,
     brush: Brush,
     erase: Eraser,
-    pan: Hand,
+    pan: Move,
   };
   const tools = Object.keys(icons) as Tool[];
   let canvas: HTMLCanvasElement;
@@ -85,7 +87,7 @@
     redraw();
   });
   function begin(e: PointerEvent) {
-    if (stroke || e.button !== 0) return;
+    if ((readonly && tool !== 'pan') || stroke || e.button !== 0) return;
     if (territory && plan.agreement.locked && tool !== 'pan') return;
     const start = position(canvas, e, tool === 'pan');
     if (!start || (!territory && !active && tool !== 'erase' && tool !== 'pan'))
@@ -164,6 +166,7 @@
   }
   function shortcuts(e: KeyboardEvent) {
     if (
+      readonly ||
       stroke ||
       document.querySelector('dialog[open]') ||
       (e.target instanceof Element && e.target.matches('input,select,textarea'))
@@ -185,7 +188,8 @@
   {#each tools as key}
     {@const Icon = icons[key]}
     <button
-      disabled={territory && plan.agreement.locked && key !== 'pan'}
+      disabled={(readonly || (territory && plan.agreement.locked)) &&
+        key !== 'pan'}
       aria-pressed={tool === key}
       onclick={() => (tool = key)}
     >

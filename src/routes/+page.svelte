@@ -71,13 +71,104 @@
     selected = id;
     if (tool === 'erase' || tool === 'pan') tool = 'rect';
   }
+  type Session = import('@supabase/auth-js').Session;
+  let session = $state.raw<Session | null>(null);
+  let draft: actions.History;
+  let editor = $state(false);
+  let reading = $state(false);
+  let writing = $state(false);
+  let revision = $state(-1);
+  let baseline = $state.raw<Plan | null>(null);
+  let message = $state('');
+  let generation = $state(0);
+  let readonly = $derived(!!session && !editor);
+  let dirty = $derived(!!session && editor && plan !== baseline);
+  function canLeave() {
+    return !writing && (!dirty || confirm(t.discard));
+  }
+  function reset(next: actions.History) {
+    history = next;
+    selected = next.current.alliances[0]?.id ?? '';
+    territory = false;
+    preview = null;
+    tool = readonly ? 'pan' : 'rect';
+  }
+  function sessionChanged(next: Session | null) {
+    if (next?.user.id === session?.user.id) {
+      session = next;
+      return;
+    }
+    if (!session) draft = history;
+    session = next;
+    if (next) void refresh();
+    else {
+      generation++;
+      editor = false;
+      reading = false;
+      writing = false;
+      message = '';
+      baseline = null;
+      reset(draft);
+    }
+  }
+  async function refresh() {
+    if (!session) return;
+    const token = session.access_token;
+    const id = ++generation;
+    editor = false;
+    reading = true;
+    revision = -1;
+    message = '';
+    baseline = null;
+    reset(actions.start(createPlan(t.title)));
+    try {
+      const { readShared } = await import('$lib/browser/shared');
+      const result = await readShared(token);
+      if (id !== generation) return;
+      editor = result.editor;
+      revision = result.revision;
+      baseline = result.plan ?? createPlan(t.title);
+      reset(actions.start(baseline));
+      if (!result.plan && !editor) message = t.emptyPlan;
+    } catch {
+      if (id === generation) message = t.unavailable;
+    } finally {
+      if (id === generation) reading = false;
+    }
+  }
+  async function publish() {
+    if (!editor || !session || writing || !confirm(t.publishConfirm)) return;
+    const id = generation,
+      snapshot = plan,
+      owner = session.user.id,
+      version = revision;
+    writing = true;
+    message = '';
+    try {
+      const { publishShared } = await import('$lib/browser/shared');
+      await publishShared(snapshot, version, owner);
+      if (id === generation) {
+        baseline = snapshot;
+        revision++;
+        message = t.published;
+      }
+    } catch {
+      if (id === generation) message = t.publishFailed;
+    } finally {
+      if (id === generation) writing = false;
+    }
+  }
   function apply(next: actions.History) {
-    if (next === history) return;
+    if (readonly || next === history) return;
     history = next;
     if (!next.current.agreement.enabled) territory = false;
     const alliances = next.current.alliances;
     if (!alliances.some((a) => a.id === selected))
       selected = alliances[0]?.id ?? '';
+    if (session) {
+      message = '';
+      return;
+    }
     try {
       storage.savePlan(next.current);
       warning = false;
@@ -91,69 +182,120 @@
 </script>
 
 <svelte:head><title>{t.brand} · Last Asylum</title></svelte:head>
-<svelte:window onlanguagechange={detect} />
-<PlanHeader {territory} {plan} {t} {language} {changeLanguage} {commit} />
-<main>
-  <aside>
-    <AgreementPanel {plan} {stats} {t} {language} {commit} {showTerritory} />
-    <section>
-      <h2>{t.occupation}</h2>
-      <strong>{used} / {capacity}</strong>
-      {t.used}
-      <progress value={used} max={capacity || 1}></progress>
-      <div class="row">
-        <span>{capacity - used} {t.free}</span><b>
-          {(capacity ? used / capacity : 0).toLocaleString(language, {
-            style: 'percent',
-            maximumFractionDigits: 1,
-          })}
-        </b>
-      </div>
-    </section>
-    <Alliances {plan} {selected} {select} {commit} {t} />
-    <MapSettings {plan} {t} {commit} />
-    <button
-      class="danger"
-      id="clear"
-      onclick={() => {
-        if (confirm(t.confirmClear))
-          commit({ ...plan, cells: plan.cells.map(() => null) });
-      }}
-    >
-      {t.clear}
-    </button>
-    <p role="status">{warning ? t.warning : t.local}</p>
-  </aside>
-  <article>
-    <input
-      id="title"
-      maxlength="80"
-      aria-label={t.planName}
-      value={plan.title}
-      onchange={(e) =>
-        commit({ ...plan, title: e.currentTarget.value.trim() || t.title })}
-    />
-    {#if plan.agreement.enabled}<TerritoryTools
+<svelte:window
+  onlanguagechange={detect}
+  onbeforeunload={(event) => {
+    if (dirty || writing) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+  }}
+/>
+<PlanHeader
+  {readonly}
+  {sessionChanged}
+  {canLeave}
+  {territory}
+  {plan}
+  {t}
+  {language}
+  {changeLanguage}
+  {commit}
+/>
+{#if session}
+  <section class="row">
+    <span>
+      284 · {reading ? t.loadingPlan : editor ? t.editor : t.viewer}
+      {message}
+    </span>
+    <nav>
+      <button
+        disabled={reading || writing}
+        onclick={() => {
+          if (canLeave()) void refresh();
+        }}
+      >
+        {t.refresh}
+      </button>
+      {#if editor}<button class="gold" disabled={writing} onclick={publish}>
+          {t.publish}{dirty ? ' *' : ''}
+        </button>{/if}
+    </nav>
+  </section>
+{/if}
+{#key generation}
+  <main>
+    <aside>
+      {#if !readonly}<AgreementPanel
+          {plan}
+          {stats}
+          {t}
+          {language}
+          {commit}
+          {showTerritory}
+        />{/if}
+      <section>
+        <h2>{t.occupation}</h2>
+        <strong>{used} / {capacity}</strong>
+        {t.used}
+        <progress value={used} max={capacity || 1}></progress>
+        <div class="row">
+          <span>{capacity - used} {t.free}</span><b>
+            {(capacity ? used / capacity : 0).toLocaleString(language, {
+              style: 'percent',
+              maximumFractionDigits: 1,
+            })}
+          </b>
+        </div>
+      </section>
+      {#if !readonly}<Alliances {plan} {selected} {select} {commit} {t} />
+        <MapSettings {plan} {t} {commit} />
+        <button
+          class="danger"
+          id="clear"
+          onclick={() => {
+            if (confirm(t.confirmClear))
+              commit({ ...plan, cells: plan.cells.map(() => null) });
+          }}
+        >
+          {t.clear}
+        </button>
+      {/if}{#if !session}<p role="status">
+          {warning ? t.warning : t.local}
+        </p>{/if}
+    </aside>
+    <article>
+      <input
+        id="title"
+        {readonly}
+        maxlength="80"
+        aria-label={t.planName}
+        value={plan.title}
+        onchange={(e) =>
+          commit({ ...plan, title: e.currentTarget.value.trim() || t.title })}
+      />
+      {#if !readonly && plan.agreement.enabled}<TerritoryTools
+          {plan}
+          {t}
+          {commit}
+          bind:territory
+          bind:side
+          bind:tool
+        />{/if}
+      <Board
+        {readonly}
+        {territory}
+        {side}
+        bind:preview
         {plan}
         {t}
+        {selected}
         {commit}
-        bind:territory
-        bind:side
+        undo={() => apply(actions.undo(history))}
+        redo={() => apply(actions.redo(history))}
+        canUndo={!!history.past.length}
+        canRedo={!!history.future.length}
         bind:tool
-      />{/if}
-    <Board
-      {territory}
-      {side}
-      bind:preview
-      {plan}
-      {t}
-      {selected}
-      {commit}
-      undo={() => apply(actions.undo(history))}
-      redo={() => apply(actions.redo(history))}
-      canUndo={!!history.past.length}
-      canRedo={!!history.future.length}
-      bind:tool
-    />
-  </article>
-</main>
+      />
+    </article>
+  </main>{/key}

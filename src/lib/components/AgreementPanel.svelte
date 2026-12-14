@@ -33,21 +33,13 @@
   }
   function changeKingdom(field: 'home' | 'enemy', input: HTMLInputElement) {
     const value = input.value === '' ? null : input.valueAsNumber;
-    if (
-      !input.checkValidity() ||
-      value === a[field === 'home' ? 'enemy' : 'home']
-    ) {
+    if (field === 'home' || !input.checkValidity() || value === a.home) {
       input.value = a[field]?.toString() ?? '';
       alert(t.different);
       return;
     }
     const next = { ...a, [field]: value };
-    const oldTitle = plan.title;
-    const title =
-      field === 'home' && oldTitle === t.title.replace('284', String(a.home))
-        ? t.title.replace('284', String(value))
-        : oldTitle;
-    if (!a.locked) commit({ ...plan, title, agreement: next });
+    if (!a.locked) commit({ ...plan, agreement: next });
   }
 </script>
 
@@ -72,7 +64,7 @@
             aria-label={t[key]}
             disabled={a.locked}
             type="number"
-            required={key === 'home'}
+            readonly={key === 'home'}
             min="1"
             max="999999"
             value={a[key] ?? ''}

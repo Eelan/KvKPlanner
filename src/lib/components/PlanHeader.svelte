@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { base } from '$app/paths';
+  import { BookOpen } from '@lucide/svelte';
+  import Account from './Account.svelte';
   import { Shield, Image, Upload, Download } from '@lucide/svelte';
   import { download, exportImage } from '$lib/browser/map';
   import { parsePlan, type Plan } from '$lib/domain/plan';
@@ -10,6 +13,9 @@
     commit,
     language,
     territory,
+    readonly,
+    sessionChanged,
+    canLeave,
     changeLanguage,
   }: {
     plan: Plan;
@@ -17,6 +23,11 @@
     commit: (plan: Plan) => void;
     language: Language;
     territory: boolean;
+    readonly: boolean;
+    sessionChanged: (
+      session: import('@supabase/auth-js').Session | null,
+    ) => void;
+    canLeave: () => boolean;
     changeLanguage: (language: Language) => void;
   } = $props();
   const imageLabel = $derived(
@@ -88,6 +99,7 @@
     onchange={loadFile}
   />
   <button
+    disabled={readonly}
     title={t.importPlan}
     aria-label={t.importPlan}
     onclick={() => file.click()}
@@ -113,9 +125,32 @@
   >
     <Image size={19} />
   </button>
+  <a
+    class="guide"
+    href={base + '/guide/?lang=' + language}
+    target="_blank"
+    rel="noopener"
+    title={t.guideTab}
+  >
+    <BookOpen size={18} />{t.guide}
+  </a>
+  <Account {sessionChanged} {canLeave} {t} />
 </header>
 
 <style>
+  .guide {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    color: var(--gold);
+  }
+  .guide:hover {
+    border-color: var(--gold);
+  }
   .language {
     position: relative;
   }

@@ -78,6 +78,7 @@ export type Plan = z.infer<typeof schema>;
 export type Alliance = z.infer<typeof allianceSchema>;
 export function parsePlan(json: string): Plan {
   const plan = schema.parse(JSON.parse(json));
+  if (plan.agreement.home !== 284) throw Error('Unsupported kingdom');
   // Upgrade only the original, unconfigured v1 preset. Keep manual alignments.
   const { originX, originY, dirX, dirY } = plan.settings;
   if (originX === 0 && originY === 0 && dirX === 1 && dirY === 1) {
