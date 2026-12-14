@@ -2,6 +2,7 @@
   import type { Session } from '@supabase/auth-js';
   import { onDestroy, onMount } from 'svelte';
   import { LogIn, LogOut } from '@lucide/svelte';
+  import { loginEnabled } from '$lib/features';
   import type { Labels } from '$lib/i18n';
   let {
     t,
@@ -12,33 +13,75 @@
     sessionChanged: (session: Session | null) => void;
     canLeave: () => boolean;
   } = $props();
-  let mode = $state<'signIn' | 'register' | 'sendLink' | 'newPassword'>(
-    'signIn',
-  );
+  let mode = $state<
+    'signIn' | 'register' | 'sendLink' | 'newPassword' | 'resendConfirmation'
+  >('signIn');
   let issue = $state<keyof Labels>('loginError');
   let mailed = $state(false);
+  let confirmed = $state(false);
+  let emailAddress = $state('');
   function choose(next: typeof mode) {
     mode = next;
     mailed = false;
     failed = false;
+    confirmed = false;
   }
   onMount(() => {
-    const hash = new URLSearchParams(location.hash.slice(1));
-    if (!hash.has('access_token')) return;
-    history.replaceState(null, '', location.pathname + location.search);
-    if (hash.get('type') !== 'recovery') return;
-    choose('newPassword');
-    busy = true;
+    const url = new URL(location.href);
+    const hash = new URLSearchParams(url.hash.slice(1));
+    const value = (key: string) => hash.get(key) ?? url.searchParams.get(key);
+    const error =
+      value('error_code') || value('error') || value('error_description');
+    const token = value('access_token');
+    const refresh = value('refresh_token');
+    const type = value('type');
+    if (!error && !token) return;
+    for (const key of [
+      'error',
+      'error_code',
+      'error_description',
+      'access_token',
+      'refresh_token',
+      'type',
+      'expires_in',
+      'expires_at',
+      'token_type',
+    ])
+      url.searchParams.delete(key);
+    history.replaceState(history.state, '', url.pathname + url.search);
+    const recovery = type === 'recovery';
+    function showFailure() {
+      choose(recovery ? 'sendLink' : 'resendConfirmation');
+      failed = true;
+      issue = 'invalidLink';
+    }
     dialog.showModal();
+    if (error || !token || (recovery && !refresh)) {
+      showFailure();
+      return;
+    }
+    busy = true;
     void import('$lib/browser/auth')
       .then(async ({ auth }) => {
-        const { error } = await auth.setSession({
-          access_token: hash.get('access_token')!,
-          refresh_token: hash.get('refresh_token') ?? '',
-        });
-        failed = !!error;
+        if (recovery && refresh) {
+          const result = await auth.setSession({
+            access_token: token,
+            refresh_token: refresh,
+          });
+          if (result.error || !result.data.session) showFailure();
+          else choose('newPassword');
+          return;
+        }
+        const { data, error } = await auth.getUser(token);
+        if (error || !data.user?.email_confirmed_at) {
+          showFailure();
+          return;
+        }
+        choose('signIn');
+        emailAddress = data.user.email ?? '';
+        confirmed = true;
       })
-      .catch(() => (failed = true))
+      .catch(showFailure)
       .finally(() => (busy = false));
   });
   let dialog: HTMLDialogElement;
@@ -52,11 +95,16 @@
     event: SubmitEvent & { currentTarget: HTMLFormElement },
   ) {
     event.preventDefault();
-    if (busy || mailed) return;
+    if (
+      busy ||
+      mailed ||
+      (!loginEnabled && (mode === 'signIn' || mode === 'register'))
+    )
+      return;
     issue =
       mode === 'register'
         ? 'signupError'
-        : mode === 'sendLink'
+        : mode === 'sendLink' || mode === 'resendConfirmation'
           ? 'mailFailed'
           : 'loginError';
     const form = event.currentTarget;
@@ -88,7 +136,13 @@
                   data: { language: document.documentElement.lang },
                 },
               })
-            : await auth.resetPasswordForEmail(email, { redirectTo });
+            : mode === 'resendConfirmation'
+              ? await auth.resend({
+                  type: 'signup',
+                  email,
+                  options: { emailRedirectTo: redirectTo },
+                })
+              : await auth.resetPasswordForEmail(email, { redirectTo });
         failed = !!error;
         if (error?.status === 429) issue = 'tooMany';
         else if (
@@ -115,7 +169,10 @@
         email,
         password,
       });
-      if (error?.code === 'email_not_confirmed') issue = 'checkMail';
+      if (error?.code === 'email_not_confirmed') {
+        choose('resendConfirmation');
+        issue = 'checkMail';
+      }
       if (error || !result.session) failed = true;
       else dialog.close();
     } catch {
@@ -132,6 +189,7 @@
     if (busy) return;
     failed = false;
     if (!account) {
+      if (!loginEnabled) return;
       choose('signIn');
       dialog.showModal();
       return;
@@ -150,8 +208,15 @@
   }
 </script>
 
-<div class="account">
-  <button disabled={busy} onclick={toggle} title={account || t.signIn}>
+<div
+  class="account"
+  title={!loginEnabled && !account ? t.loginPaused : undefined}
+>
+  <button
+    disabled={busy || (!loginEnabled && !account)}
+    onclick={toggle}
+    title={account || (loginEnabled ? t.signIn : t.loginPaused)}
+  >
     {#if account}<LogOut size={17} />{t.signOut}{:else}<LogIn
         size={17}
       />{t.signIn}{/if}
@@ -166,6 +231,7 @@
   }}
   onclose={() => {
     dialog.querySelector('form')?.reset();
+    emailAddress = '';
     if (mode === 'newPassword')
       void import('$lib/browser/auth').then(({ auth }) =>
         auth.signOut({ scope: 'local' }),
@@ -174,73 +240,109 @@
 >
   <form onsubmit={login}>
     <h2 id="account-title">{mode === 'register' ? t.signupTab : t[mode]}</h2>
-    {#if mailed}<p role="status">
-        {mode === 'sendLink' ? t.recoveryHint : t.checkMail}
-      </p>{:else}
-      {#if mode !== 'newPassword'}
-        <label>
-          {t.email}<input
-            type="email"
-            name="email"
-            autocomplete="username"
-            required
-          />
-        </label>
-      {/if}{#if mode !== 'sendLink'}<label>
-          {t.password}<input
-            type="password"
-            minlength={mode === 'signIn' ? undefined : 6}
-            name="password"
-            autocomplete={mode === 'signIn'
-              ? 'current-password'
-              : 'new-password'}
-            required
-          />
-        </label>
-      {/if}{/if}
-    {#if failed}<p role="alert">{t[issue]}</p>{/if}
-    <nav>
-      <button
-        type="button"
-        class:gold={mailed}
-        disabled={busy}
-        onclick={() => dialog.close()}
-      >
-        {mailed ? t.dismiss : t.cancel}
-      </button>
-      {#if !mailed}<button class="gold" disabled={busy}>
-          {mode === 'newPassword' ? t.savePassword : t[mode]}{busy ? '…' : ''}
+    {#if !loginEnabled && mode === 'signIn'}
+      {#if confirmed}<p class="success" role="status">{t.confirmedOnly}</p>{/if}
+      <p>{t.loginPaused}</p>
+      <nav>
+        <button type="button" onclick={() => dialog.close()}>
+          {t.dismiss}
+        </button>
+      </nav>
+    {:else}
+      {#if confirmed}<p class="success" role="status">
+          {t.emailConfirmed}
+        </p>{/if}
+      {#if failed}<p role="alert">{t[issue]}</p>{/if}
+      {#if mailed}<p role="status">
+          {mode === 'sendLink'
+            ? t.recoveryHint
+            : mode === 'resendConfirmation'
+              ? t.resendHint
+              : t.checkMail}
+        </p>{:else}
+        {#if mode !== 'newPassword'}
+          <label>
+            {t.email}<input
+              type="email"
+              name="email"
+              bind:value={emailAddress}
+              autocomplete="username"
+              required
+            />
+          </label>
+        {/if}{#if mode !== 'sendLink' && mode !== 'resendConfirmation'}<label>
+            {t.password}<input
+              type="password"
+              minlength={mode === 'signIn' ? undefined : 6}
+              name="password"
+              autocomplete={mode === 'signIn'
+                ? 'current-password'
+                : 'new-password'}
+              required
+            />
+          </label>
+        {/if}{/if}
+      <nav>
+        <button
+          type="button"
+          class:gold={mailed}
+          disabled={busy}
+          onclick={() => dialog.close()}
+        >
+          {mailed ? t.dismiss : t.cancel}
+        </button>
+        {#if !mailed}<button class="gold" disabled={busy}>
+            {mode === 'newPassword'
+              ? t.savePassword
+              : mode === 'resendConfirmation'
+                ? t.sendLink
+                : t[mode]}{busy ? '…' : ''}
+          </button>{/if}
+      </nav>
+      {#if mode === 'signIn' || (mailed && mode === 'register')}
+        <button
+          class="link"
+          disabled={busy}
+          type="button"
+          onclick={() => choose('resendConfirmation')}
+        >
+          {t.resendConfirmation}
+        </button>
+      {/if}
+      {#if mode === 'signIn' || (mode === 'resendConfirmation' && !mailed)}
+        <button
+          class="link"
+          disabled={busy}
+          type="button"
+          onclick={() => choose('sendLink')}
+        >
+          {t.forgot}
+        </button>
+        {#if mode === 'signIn'}<button
+            class="link"
+            disabled={busy}
+            type="button"
+            onclick={() => choose('register')}
+          >
+            {t.signupTab}
+          </button>{/if}
+      {/if}
+      {#if loginEnabled && !mailed && mode !== 'newPassword' && mode !== 'signIn'}<button
+          class="link"
+          type="button"
+          disabled={busy}
+          onclick={() => choose('signIn')}
+        >
+          {t.signIn}
         </button>{/if}
-    </nav>
-    {#if mode === 'signIn'}
-      <button
-        class="link"
-        disabled={busy}
-        type="button"
-        onclick={() => choose('sendLink')}
-      >
-        {t.forgot}
-      </button>
-      <button
-        class="link"
-        disabled={busy}
-        type="button"
-        onclick={() => choose('register')}
-      >
-        {t.signupTab}
-      </button>
-    {:else if !mailed && mode !== 'newPassword'}<button
-        class="link"
-        type="button"
-        disabled={busy}
-        onclick={() => choose('signIn')}
-      >
-        {t.signIn}
-      </button>{/if}
+    {/if}
   </form>
 </dialog>
 
 <style>
+  .success {
+    color: #56d8b2;
+  }
   .link {
     background: none;
     border: none;

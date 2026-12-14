@@ -14,6 +14,7 @@
     language,
     territory,
     readonly,
+    managing,
     sessionChanged,
     canLeave,
     changeLanguage,
@@ -24,6 +25,7 @@
     language: Language;
     territory: boolean;
     readonly: boolean;
+    managing: boolean;
     sessionChanged: (
       session: import('@supabase/auth-js').Session | null,
     ) => void;
@@ -37,8 +39,9 @@
         ? t.fullImage
         : t.image,
   );
-  let file: HTMLInputElement;
+  let file = $state<HTMLInputElement>();
   async function loadFile() {
+    if (!file) return;
     const json = file.files?.[0];
     file.value = '';
     if (!json) return;
@@ -95,41 +98,43 @@
         </option>{/each}
     </select>
   </div>
-  <input
-    type="file"
-    hidden
-    bind:this={file}
-    accept=".json"
-    onchange={loadFile}
-  />
-  <button
-    disabled={readonly}
-    title={t.importPlan}
-    aria-label={t.importPlan}
-    onclick={() => file.click()}
-  >
-    <Upload size={19} />
-  </button>
-  <button
-    title={t.save}
-    aria-label={t.save}
-    onclick={() =>
-      download(
-        new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' }),
-        'kvk.json',
-      )}
-  >
-    <Download size={19} />
-  </button>
-  <button
-    title={imageLabel}
-    aria-label={imageLabel}
-    class="gold"
-    onclick={() => exportImage(plan, t, territory)}
-  >
-    <Image size={19} />
-  </button>
-  <a
+  {#if !managing}<input
+      type="file"
+      hidden
+      bind:this={file}
+      accept=".json"
+      onchange={loadFile}
+    />
+    <button
+      disabled={readonly}
+      title={t.importPlan}
+      aria-label={t.importPlan}
+      onclick={() => file?.click()}
+    >
+      <Upload size={19} />
+    </button>
+    <button
+      title={t.save}
+      aria-label={t.save}
+      onclick={() =>
+        download(
+          new Blob([JSON.stringify(plan, null, 2)], {
+            type: 'application/json',
+          }),
+          'kvk.json',
+        )}
+    >
+      <Download size={19} />
+    </button>
+    <button
+      title={imageLabel}
+      aria-label={imageLabel}
+      class="gold"
+      onclick={() => exportImage(plan, t, territory)}
+    >
+      <Image size={19} />
+    </button>
+  {/if}<a
     class="guide"
     href={base + '/guide/?lang=' + language}
     target="_blank"

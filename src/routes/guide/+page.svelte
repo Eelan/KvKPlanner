@@ -1,5 +1,6 @@
 <script lang="ts">
   import { base } from '$app/paths';
+  import { loginEnabled } from '$lib/features';
   import { onMount } from 'svelte';
   import { labels } from '$lib/i18n';
   import { detectLanguage, isLanguage, type Language } from '$lib/languages';
@@ -126,6 +127,7 @@
     <div class="split">
       <div>
         <h2>05 · {t.guideAccount}</h2>
+        {#if !loginEnabled}<aside>{t.loginPaused}</aside>{/if}
         <h3>{t.viewer}</h3>
         <p>{t.guideRead}</p>
         <h3>{t.editor}</h3>

@@ -1,5 +1,7 @@
 # KvKPlanner
 
+La connexion est temporairement désactivée par défaut. Pour tester les comptes, définir `VITE_ENABLE_LOGIN=true` pour le serveur de développement ou pour la compilation et les tests Playwright. La suspension concerne l’interface et ne révoque aucune session Supabase.
+
 Planificateur de déploiement KvK pour Last Asylum: Plague. Le mode local fonctionne sans compte. La connexion ouvre le plan partagé du royaume 284. Ce répertoire contient tout le code nécessaire à sa compilation.
 
 ## Démarrage
@@ -62,11 +64,15 @@ Le brouillon local reste dans le navigateur. La connexion ouvre un historique s�
 
 Tous les comptes authentifiés non anonymes du projet peuvent consulter le plan. Le jeu ne certifie pas leur appartenance au royaume. Le royaume allié est fixé à 284. Le royaume adverse reste configurable.
 
-### Validation d’un éditeur
+### Gestion des utilisateurs du 284
 
-1. Vérifier l’identité du joueur hors du site. Dans Supabase, ouvrir **Authentication → Users** et copier son UID après confirmation de son e-mail.
-2. Dans **Table Editor → kvk_editors**, ajouter une ligne avec cet UID dans `user_id`. La colonne `kingdom` vaut 284 par défaut.
-3. Demander au joueur de cliquer sur **Actualiser**. Pour révoquer son accès en écriture, supprimer cette ligne. La base vérifie le droit à chaque publication.
+Un administrateur connecté ouvre **Gestion des utilisateurs** depuis le plan. La liste présente les adresses des comptes e-mail du projet Supabase, y compris les inscriptions en attente. L’administration concerne uniquement les droits KvK du 284. Si d’autres applications rejoignent le projet, revoir le périmètre de cet annuaire avant de déléguer des accès.
+
+1. Vérifier l’identité du joueur hors du site et rechercher son adresse. Seuls les comptes confirmés peuvent changer de rôle.
+2. Choisir **Modifier le rôle**, puis **Enregistrer**. La lecture seule est le rôle par défaut. Un éditeur peut publier et un administrateur peut aussi consulter les adresses et attribuer les trois rôles.
+3. Demander au joueur d’actualiser le plan pour mettre à jour l’interface. La base contrôle les droits à chaque publication. Revenir à la lecture seule retire les droits d’écriture sans supprimer le compte.
+
+Un administrateur ne peut pas modifier son propre rôle. Pour initialiser une nouvelle installation après les migrations, le propriétaire Supabase doit attribuer le rôle `admin` dans `kvk_editors` à l’UID d’un compte confirmé. Ne jamais placer d’adresse personnelle dans une migration.
 
 Les tables et politiques sont décrites dans `supabase/migrations`. La migration initiale a déjà été appliquée sur Ravenhold. Le client contient uniquement la clé publique. Ne jamais y intégrer de clé administrateur.
 

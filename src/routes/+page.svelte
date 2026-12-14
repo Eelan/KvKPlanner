@@ -17,6 +17,7 @@
   import MapSettings from '$lib/components/MapSettings.svelte';
   import Alliances from '$lib/components/Alliances.svelte';
   import Board from '$lib/components/Board.svelte';
+  import Administration from '$lib/components/Administration.svelte';
 
   let preferred = $state<Preference>('auto');
   let detected = $state<Language>('en');
@@ -75,6 +76,13 @@
   let session = $state.raw<Session | null>(null);
   let draft: actions.History;
   let editor = $state(false);
+  let admin = $state(false);
+  let adminPage = $state(false);
+  function syncPage() {
+    adminPage = location.hash === '#admin';
+  }
+  onMount(syncPage);
+  const managing = $derived(adminPage && admin && !!session);
   let reading = $state(false);
   let writing = $state(false);
   let revision = $state(-1);
@@ -99,6 +107,8 @@
       return;
     }
     if (!session) draft = history;
+    admin = false;
+    if (!next && adminPage) location.hash = '';
     session = next;
     if (next) void refresh();
     else {
@@ -126,6 +136,7 @@
       const result = await readShared(token);
       if (id !== generation) return;
       editor = result.editor;
+      admin = result.admin;
       revision = result.revision;
       baseline = result.plan ?? createPlan(t.title);
       reset(actions.start(baseline));
@@ -183,6 +194,7 @@
 
 <svelte:head><title>{t.brand} · Last Asylum</title></svelte:head>
 <svelte:window
+  onhashchange={syncPage}
   onlanguagechange={detect}
   onbeforeunload={(event) => {
     if (dirty || writing) {
@@ -192,6 +204,7 @@
   }}
 />
 <PlanHeader
+  {managing}
   {readonly}
   {sessionChanged}
   {canLeave}
@@ -202,103 +215,128 @@
   {changeLanguage}
   {commit}
 />
-{#if session}
-  <section class="row">
-    <span>
-      284 · {reading ? t.loadingPlan : editor ? t.editor : t.viewer}
-      {message}
-    </span>
-    <nav>
-      <button
-        disabled={reading || writing}
-        onclick={() => {
-          if (canLeave()) void refresh();
-        }}
-      >
-        {t.refresh}
-      </button>
-      {#if editor}<button class="gold" disabled={writing} onclick={publish}>
-          {t.publish}{dirty ? ' *' : ''}
-        </button>{/if}
-    </nav>
-  </section>
-{/if}
-{#key generation}
-  <main>
-    <aside>
-      {#if !readonly}<AgreementPanel
-          {plan}
-          {stats}
-          zones={preview && territory
-            ? preview.agreement.zones.slice()
-            : plan.agreement.zones}
-          {t}
-          {language}
-          {commit}
-          {showTerritory}
-        />{/if}
-      <section>
-        <h2>{t.occupation}</h2>
-        <strong>{used} / {capacity}</strong>
-        {t.used}
-        <progress value={used} max={capacity || 1}></progress>
-        <div class="row">
-          <span>{capacity - used} {t.free}</span><b>
-            {(capacity ? used / capacity : 0).toLocaleString(language, {
-              style: 'percent',
-              maximumFractionDigits: 1,
-            })}
-          </b>
-        </div>
-      </section>
-      {#if !readonly}<Alliances {plan} {selected} {select} {commit} {t} />
-        <MapSettings {plan} {selected} {t} {commit} />
+{#if managing && session}
+  <Administration {session} {t} />
+{:else}
+  {#if session}
+    <section class="row">
+      <span>
+        284 · {reading
+          ? t.loadingPlan
+          : admin
+            ? t.admin
+            : editor
+              ? t.editor
+              : t.viewer}
+        {message}
+      </span>
+      <nav>
+        {#if admin && !reading && !writing}<a href="#admin" class="manage">
+            {t.administration}
+          </a>{/if}
         <button
-          class="danger"
-          id="clear"
+          disabled={reading || writing}
           onclick={() => {
-            if (confirm(t.confirmClear))
-              commit({ ...plan, cells: plan.cells.map(() => null) });
+            if (canLeave()) void refresh();
           }}
         >
-          {t.clear}
+          {t.refresh}
         </button>
-      {/if}{#if !session}<p role="status">
-          {warning ? t.warning : t.local}
-        </p>{/if}
-    </aside>
-    <article>
-      <input
-        id="title"
-        {readonly}
-        maxlength="80"
-        aria-label={t.planName}
-        value={plan.title}
-        onchange={(e) =>
-          commit({ ...plan, title: e.currentTarget.value.trim() || t.title })}
-      />
-      {#if !readonly && plan.agreement.enabled}<TerritoryTools
+        {#if editor}<button class="gold" disabled={writing} onclick={publish}>
+            {t.publish}{dirty ? ' *' : ''}
+          </button>{/if}
+      </nav>
+    </section>
+  {/if}
+  {#key generation}
+    <main>
+      <aside>
+        {#if !readonly}<AgreementPanel
+            {plan}
+            {stats}
+            zones={preview && territory
+              ? preview.agreement.zones.slice()
+              : plan.agreement.zones}
+            {t}
+            {language}
+            {commit}
+            {showTerritory}
+          />{/if}
+        <section>
+          <h2>{t.occupation}</h2>
+          <strong>{used} / {capacity}</strong>
+          {t.used}
+          <progress value={used} max={capacity || 1}></progress>
+          <div class="row">
+            <span>{capacity - used} {t.free}</span><b>
+              {(capacity ? used / capacity : 0).toLocaleString(language, {
+                style: 'percent',
+                maximumFractionDigits: 1,
+              })}
+            </b>
+          </div>
+        </section>
+        {#if !readonly}<Alliances {plan} {selected} {select} {commit} {t} />
+          <MapSettings {plan} {selected} {t} {commit} />
+          <button
+            class="danger"
+            id="clear"
+            onclick={() => {
+              if (confirm(t.confirmClear))
+                commit({ ...plan, cells: plan.cells.map(() => null) });
+            }}
+          >
+            {t.clear}
+          </button>
+        {/if}{#if !session}<p role="status">
+            {warning ? t.warning : t.local}
+          </p>{/if}
+      </aside>
+      <article>
+        <input
+          id="title"
+          {readonly}
+          maxlength="80"
+          aria-label={t.planName}
+          value={plan.title}
+          onchange={(e) =>
+            commit({ ...plan, title: e.currentTarget.value.trim() || t.title })}
+        />
+        {#if !readonly && plan.agreement.enabled}<TerritoryTools
+            {plan}
+            {t}
+            {commit}
+            bind:territory
+            bind:side
+            bind:tool
+          />{/if}
+        <Board
+          {readonly}
+          {territory}
+          {side}
+          bind:preview
           {plan}
           {t}
+          {selected}
           {commit}
-          bind:territory
-          bind:side
+          undo={() => apply(actions.undo(history))}
+          redo={() => apply(actions.redo(history))}
+          canUndo={!!history.past.length}
+          canRedo={!!history.future.length}
           bind:tool
-        />{/if}
-      <Board
-        {readonly}
-        {territory}
-        {side}
-        bind:preview
-        {plan}
-        {t}
-        {selected}
-        {commit}
-        undo={() => apply(actions.undo(history))}
-        redo={() => apply(actions.redo(history))}
-        canUndo={!!history.past.length}
-        canRedo={!!history.future.length}
-        bind:tool
-      />
-    </article>
-  </main>{/key}
+        />
+      </article>
+    </main>{/key}
+{/if}
+
+<style>
+  .manage {
+    color: var(--gold);
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .manage:hover {
+    border-color: var(--gold);
+  }
+</style>
